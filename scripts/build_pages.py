@@ -449,13 +449,12 @@ def material_page(m, data, parts):
                     f'{listing(p["name"] for p in plants)}.')
     intro = ' '.join(said)
 
-    # The page "here" sends you to: the item's own, or the one animal's or
-    # plant's it comes from -- none when several pages share the credit.
-    if m['source_type'] in ('animal', 'plant'):
+    # The page "here" sends you to: the item's own, else the one animal's
+    # or plant's it comes from -- none when several pages share the credit.
+    wiki = m['link']
+    if not wiki and m['source_type'] in ('animal', 'plant'):
         pages = {s['link'] for s in (animals if m['source_type'] == 'animal' else plants)}
         wiki = pages.pop() if len(pages) == 1 else None
-    else:
-        wiki = m['link']
 
     only = animals[0] if len(animals) == 1 else None
     if m['source_type'] == 'animal':

@@ -124,9 +124,11 @@ the live site does.
 Its one source is `data/raw/rdr2_crafting.xlsx`, which is the database a sheet
 to a table: each sheet has a table's name and its columns, and every row goes in
 as it stands, ids included. Pass another path to build from a different
-workbook. Three sheets are not tables of their own: `ammo`, `alcohols` and
-`collectables` hold the wiki `link` for the ingredients of those kinds, and fill
-`ingredients.link`.
+workbook. Four sheets are not tables of their own: `ammo`, `alcohols` and
+`collectables` hold the wiki `link` for the ingredients of those kinds, and
+`special_ingredient_links` (`ingredient_id`, `link`) that of an animal material
+from several animals, which has no one animal's page to link through. All four
+fill `ingredients.link`.
 
 Corrections go in the workbook, never in `rdr2.db` — every build replaces the
 database, so an edit made there is lost on the next one.
