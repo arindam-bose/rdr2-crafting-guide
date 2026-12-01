@@ -153,7 +153,7 @@ def more_info(url, about):
     Nothing where there is no one page to send you to."""
     if not re.match(r'^https?://', url or '', re.I):
         return ''
-    return f' See {web_link(url, "here", about)} for more information.'
+    return f' To see more information click {web_link(url, "here", about)}.'
 
 
 def page_link(kind, id_, text, root):
