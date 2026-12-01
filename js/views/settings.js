@@ -36,15 +36,15 @@ const SHARE = {
 // `source` is the site or the author; `title` is what the page calls
 // itself.
 const REFERENCES = [
+  { source: 'Fandom: Red Dead Wiki',
+    title: 'Red Dead Redemption 2 | Red Dead Wiki | Fandom',
+    url: 'https://reddead.fandom.com/wiki/Red_Dead_Redemption_2' },
   { source: 'IGN',
     title: 'Red Dead Redemption 2 Guide',
     url: 'https://www.ign.com/wikis/red-dead-redemption-2' },
   { source: 'RDR2 Map',
     title: 'Interactive Map of Red Dead Redemption 2 Locations',
     url: 'https://rdr2map.com/' },
-  { source: 'Contributors to Red Dead Wiki',
-    title: 'Red Dead Redemption 2 | Red Dead Wiki | Fandom',
-    url: 'https://reddead.fandom.com/wiki/Red_Dead_Redemption_2' },
   { source: 'RankedBoost',
     title: 'Red Dead Redemption 2 Wiki Guides and Walkthroughs | Database',
     url: 'https://rankedboost.com/red-dead-redemption-2/wiki-guides/' },

@@ -148,6 +148,14 @@ def web_link(url, text, about=None):
             f'<span class="sr-only"> (opens in a new tab)</span></a>')
 
 
+def more_info(url, about):
+    """The sentence closing an intro, its "here" the item's wiki page.
+    Nothing where there is no one page to send you to."""
+    if not re.match(r'^https?://', url or '', re.I):
+        return ''
+    return f' To see more information click {web_link(url, "here", about)}.'
+
+
 def page_link(kind, id_, text, root):
     return f'<a class="xlink" href="{root}{kind}/{slug(id_, kind)}/">{esc(text)}</a>'
 
@@ -441,6 +449,13 @@ def material_page(m, data, parts):
                     f'{listing(p["name"] for p in plants)}.')
     intro = ' '.join(said)
 
+    # The page "here" sends you to: the item's own, else the one animal's
+    # or plant's it comes from -- none when several pages share the credit.
+    wiki = m['link']
+    if not wiki and m['source_type'] in ('animal', 'plant'):
+        pages = {s['link'] for s in (animals if m['source_type'] == 'animal' else plants)}
+        wiki = pages.pop() if len(pages) == 1 else None
+
     only = animals[0] if len(animals) == 1 else None
     if m['source_type'] == 'animal':
         facts = [('Animal', only and web_link(only['link'], only['name'])),
@@ -493,7 +508,7 @@ def material_page(m, data, parts):
         <h1>{esc(name)}{stars(m["quality"])}</h1>
       </div>
     </header>
-    <p class="static-intro">{esc(intro)}</p>{traits(facts)}{section("Animals", animal_list)}{section("Plants", plant_list)}{section("Recipes used in", recipe_list)}{section("Vendors", stock and f'<div class="detail-stock">{stock}</div>')}
+    <p class="static-intro">{esc(intro)}{more_info(wiki, name)}</p>{traits(facts)}{section("Animals", animal_list)}{section("Plants", plant_list)}{section("Recipes used in", recipe_list)}{section("Vendors", stock and f'<div class="detail-stock">{stock}</div>')}
   </article>{open_in_app(root, "materials", m["id"], "it still needs")}'''
 
     where = listing(vendors + (['your campfire'] if fire_uses and vendors else []))
@@ -575,7 +590,7 @@ def recipe_page(r, data, parts):
         <h1>{esc(name)}</h1>
       </div>
     </header>
-    <p class="static-intro">{esc(intro)}</p>{traits(facts)}{section("Description", buff_list)}{section("Ingredients", ingredient_list)}
+    <p class="static-intro">{esc(intro)}{more_info(r["link"], name)}</p>{traits(facts)}{section("Description", buff_list)}{section("Ingredients", ingredient_list)}
   </article>{open_in_app(root, "recipes", r["id"], "you still need")}'''
 
     first_buff = f' {buffs[0]}' if buffs else ''

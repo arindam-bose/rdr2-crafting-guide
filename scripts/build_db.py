@@ -9,9 +9,10 @@ Usage:
 The workbook is the database, a sheet to a table: each sheet has the
 table's name and its columns, and every row goes in as it stands, ids
 included.  Corrections are made there, never in rdr2.db, which every
-build replaces.  Three sheets are not tables of their own: 'ammo',
+build replaces.  Four sheets are not tables of their own: 'ammo',
 'alcohols' and 'collectables' are the wiki links for the ingredients of
-those kinds, and fill ingredients.link.
+those kinds, and 'special_ingredient_links' those of animal materials
+from several animals; all four fill ingredients.link.
 
 Anything the database would refuse -- an id used twice, a reference to
 a row that is not there, a value outside its column's CHECK -- is an
@@ -107,8 +108,9 @@ CREATE TABLE sets (
 );
 
 -- things you collect.  link is the wiki page of ammo, a liquor or a
--- collectable; an animal material or a plant links through its
--- animals or plants instead.
+-- collectable, or of an animal material from several animals; any
+-- other animal material, and a plant, links through its animals or
+-- plants instead.
 CREATE TABLE ingredients (
     id           TEXT PRIMARY KEY,   -- ing-perfect-beaver-pelt
     name         TEXT NOT NULL UNIQUE,
@@ -205,6 +207,10 @@ LINK_SHEETS = {
     "alcohols":     "alcohol",
     "collectables": "collectable",
 }
+
+# the wiki pages of animal materials, by ingredient_id: those from several
+# animals, which have no one animal's page to link through
+SPECIAL_LINKS = "special_ingredient_links"
 
 # --------------------------------------------------------------------------
 # reading the workbook
@@ -381,7 +387,27 @@ def build(workbook, out_path):
                           if k == source_type and i not in linked):
             warnings.append(f"{iid} is not in {sheet}: no link")
 
-    for sheet in sorted(set(book) - set(TABLES) - set(LINK_SHEETS)):
+    # An animal material from several animals has no one animal page to
+    # link through, so the workbook may give it a page of its own.
+    for row in read_sheet(book, SPECIAL_LINKS, ["ingredient_id", "link"],
+                          errors, warnings):
+        here, iid = where(SPECIAL_LINKS, row), row["ingredient_id"]
+        if iid not in kinds:
+            errors.append(f"{here}: no ingredient {iid!r}")
+        elif kinds[iid] != "animal":
+            errors.append(f"{here}: {iid} is a {kinds[iid]} ingredient, "
+                          "not animal")
+        elif iid in linked:
+            errors.append(f"{here}: {iid} is linked twice")
+        elif not row["link"]:
+            warnings.append(f"{here}: {iid} has no link")
+        else:
+            linked.add(iid)
+            db.execute("UPDATE ingredients SET link = ? WHERE id = ?",
+                       (row["link"], iid))
+
+    for sheet in sorted(set(book) - set(TABLES) - set(LINK_SHEETS)
+                        - {SPECIAL_LINKS}):
         warnings.append(f"sheet {sheet!r} is not part of the database, "
                         "left out")
 
