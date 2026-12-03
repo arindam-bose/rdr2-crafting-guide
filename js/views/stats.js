@@ -2,8 +2,8 @@
 // Your stats — the scoreboard, as a dialog opened from Settings.
 //
 // Out of the Settings page and into a dialog of its own, opened
-// by View your stats in the Personalize and General tile (off in
-// General, which sets what you own aside): the page is for
+// by View your stats in Settings' Stats tile (off in General,
+// which sets what you own aside): the page is for
 // controls, and two long tallies under them made it the tallest
 // thing there.
 //

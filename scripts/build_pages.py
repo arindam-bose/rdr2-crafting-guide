@@ -42,6 +42,7 @@ import sqlite3
 import sys
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = 'https://arindambose.com/rdr2-crafting-guide/'
@@ -134,26 +135,38 @@ def quality_label(quality):
     return f'<span class="stars stars-{esc(quality.lower())}" aria-hidden="true"></span>{esc(quality)}'
 
 
-def web_link(url, text, about=None):
+def wiki_page(url):
+    """The wiki page a link opens, by name, as render.js's wikiPage:
+    .../wiki/Beaver_(RDR_2) is Beaver, .../wiki/Horse_Tack#Trapper_Saddles
+    Horse Tack.  None for an address that names no wiki page."""
+    m = re.search(r'/wiki/([^#?]+)', url or '')
+    if not m:
+        return None
+    name = re.sub(r'\s*\(RDR 2\)$', '', unquote(m.group(1)).replace('_', ' ')).strip()
+    return name or None
+
+
+def web_link(url, text):
     """Only a web address becomes a link, as in render.js: the arrow out
-    of a box after it, held to the last word, and said aloud too."""
+    of a box after it, held to the last word, and said aloud too.  The
+    tooltip names the page it opens, which is not always the text's."""
     if not re.match(r'^https?://', url or '', re.I):
         return esc(text)
     words = text or ''
     cut = words.rfind(' ') + 1
     return (f'<a class="xlink weblink" href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
-            f'title="{esc(about or text)} on the Red Dead wiki">{esc(words[:cut])}'
+            f'title="{esc(wiki_page(url) or text)} on the Red Dead wiki">{esc(words[:cut])}'
             f'<span class="weblink-tail">{esc(words[cut:])}'
             f'<span class="ext-icon" aria-hidden="true"></span></span>'
             f'<span class="sr-only"> (opens in a new tab)</span></a>')
 
 
-def more_info(url, about):
+def more_info(url):
     """The sentence closing an intro, its "here" the item's wiki page.
     Nothing where there is no one page to send you to."""
     if not re.match(r'^https?://', url or '', re.I):
         return ''
-    return f' To see more information click {web_link(url, "here", about)}.'
+    return f' To see more information click {web_link(url, "here")}.'
 
 
 def page_link(kind, id_, text, root):
@@ -508,7 +521,7 @@ def material_page(m, data, parts):
         <h1>{esc(name)}{stars(m["quality"])}</h1>
       </div>
     </header>
-    <p class="static-intro">{esc(intro)}{more_info(wiki, name)}</p>{traits(facts)}{section("Animals", animal_list)}{section("Plants", plant_list)}{section("Recipes used in", recipe_list)}{section("Vendors", stock and f'<div class="detail-stock">{stock}</div>')}
+    <p class="static-intro">{esc(intro)}{more_info(wiki)}</p>{traits(facts)}{section("Animals", animal_list)}{section("Plants", plant_list)}{section("Recipes used in", recipe_list)}{section("Vendors", stock and f'<div class="detail-stock">{stock}</div>')}
   </article>{open_in_app(root, "materials", m["id"], "it still needs")}'''
 
     where = listing(vendors + (['your campfire'] if fire_uses and vendors else []))
@@ -565,11 +578,11 @@ def recipe_page(r, data, parts):
         if r['set_name']:
             intro += f' Part of {r["set_name"]}.'
 
-    facts = ([('Type', web_link(r['link'], r['category'], r['name'])),
+    facts = ([('Type', web_link(r['link'], r['category'])),
               ('Made at', f'{icon("campfire")}{esc(r["station"])}'),
               ('Recipe cost', r['price_cents'] and money(r['price_cents']))]
              if campfire else
-             [('Type', web_link(r['link'], r['category'], r['name'])),
+             [('Type', web_link(r['link'], r['category'])),
               ('Vendor', f'{icon(STATION_ICON.get(r["station_id"]))}{esc(r["station"])}'),
               ('Set', esc(r['set_name'])),
               ('Price', r['price_cents'] and money(r['price_cents']))])
@@ -590,7 +603,7 @@ def recipe_page(r, data, parts):
         <h1>{esc(name)}</h1>
       </div>
     </header>
-    <p class="static-intro">{esc(intro)}{more_info(r["link"], name)}</p>{traits(facts)}{section("Description", buff_list)}{section("Ingredients", ingredient_list)}
+    <p class="static-intro">{esc(intro)}{more_info(r["link"])}</p>{traits(facts)}{section("Description", buff_list)}{section("Ingredients", ingredient_list)}
   </article>{open_in_app(root, "recipes", r["id"], "you still need")}'''
 
     first_buff = f' {buffs[0]}' if buffs else ''

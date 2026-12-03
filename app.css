@@ -157,7 +157,7 @@
   --danger-text: #ec6a5a;            /* the raw red is 2.9:1 here */
   --erase-text:  color-mix(in srgb, var(--rdr-blood) 35%, #f2e9d6);  /* 5.7:1; the raw blood is 1.9:1 */
   --erase-hover: var(--erase-text);  /* still 5.3:1 on the hover wash */
-  --erase-wash:  30%;                /* 14% is lost on the dark leather */
+  --erase-wash:  30%;                /* Parchment's 12% is lost on the dark leather */
   --ok:          #9cb86c;
   --warn:        #e0b155;
   --diff-bg:     #68491a;

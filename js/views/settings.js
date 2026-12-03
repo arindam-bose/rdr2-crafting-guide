@@ -36,7 +36,7 @@ const SHARE = {
 // `source` is the site or the author; `title` is what the page calls
 // itself.
 const REFERENCES = [
-  { source: 'Fandom: Red Dead Wiki',
+  { source: 'Red Dead Wiki contributors (Fandom)',
     title: 'Red Dead Redemption 2 | Red Dead Wiki | Fandom',
     url: 'https://reddead.fandom.com/wiki/Red_Dead_Redemption_2' },
   { source: 'IGN',

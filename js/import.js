@@ -102,7 +102,9 @@ function compare({ source, found }) {
   const newerHere = here !== null && (there === null || here > there);
   // The warning is worked out to the second, so a change made moments after the file was saved
   // still warns; when the minute alone would make the two read the same, both show their seconds.
-  const sameMinute = Boolean(here && there && here !== there && here.slice(0, 16) === there.slice(0, 16));
+  // To the minute as text, a hand-made file's ISO "T" read as SQLite's space.
+  const minute = (stamp) => String(stamp).replace('T', ' ').slice(0, 16);
+  const sameMinute = Boolean(here && there && here !== there && minute(here) === minute(there));
 
   const rows = [
     ['Entries', now.entries.toLocaleString(), found.ledger.toLocaleString(), true],
