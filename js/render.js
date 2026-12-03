@@ -24,16 +24,29 @@ export function crossLink(route, id, text) {
  * plain before the tap that this one leaves the tool.  The arrow is
  * held to the last word, so a wrap never strands it on a line of its
  * own.  Only a web address becomes a link: the value comes from a
- * spreadsheet, and a `javascript:` one would run.  `about` is what the
- * page is about, for the tooltip, when that is not the text itself --
- * a recipe's Type names its category, but the page is the recipe's.
+ * spreadsheet, and a `javascript:` one would run.  The tooltip names
+ * the page the link opens, which is not always the text's: a recipe's
+ * Type names its category, a pelt's link may be its animal's page.
  */
-export function webLink(url, text, about = text) {
+/**
+ * The wiki page a link opens, by name, as build_pages.py's wiki_page:
+ * ".../wiki/Beaver_(RDR_2)" is Beaver, ".../wiki/Horse_Tack#Trapper_Saddles"
+ * Horse Tack.  Null for an address that names no wiki page.
+ */
+export function wikiPage(url) {
+  const m = /\/wiki\/([^#?]+)/.exec(url ?? '');
+  if (!m) return null;
+  let name = m[1];
+  try { name = decodeURIComponent(name); } catch { /* left as it is */ }
+  return name.replace(/_/g, ' ').replace(/\s*\(RDR 2\)$/, '').trim() || null;
+}
+
+export function webLink(url, text) {
   if (!/^https?:\/\//i.test(url ?? '')) return esc(text);
   const words = String(text ?? '');
   const cut = words.lastIndexOf(' ') + 1;
   return `<a class="xlink weblink" href="${esc(url)}" target="_blank" rel="noopener noreferrer"
-            title="${esc(about)} on the Red Dead wiki">${esc(words.slice(0, cut))}<span
+            title="${esc(wikiPage(url) ?? text)} on the Red Dead wiki">${esc(words.slice(0, cut))}<span
             class="weblink-tail">${esc(words.slice(cut))}<span class="ext-icon"
             aria-hidden="true"></span></span><span class="sr-only"> (opens in a new tab)</span></a>`;
 }

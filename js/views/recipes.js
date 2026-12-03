@@ -509,7 +509,7 @@ function recipeDetail(r, personal) {
   return `
     ${detailHead('Recipe', r.name, personal ? craftedSwitch(r) : '')}
     ${traits([
-      ['Type', webLink(r.link, r.category, r.name)],
+      ['Type', webLink(r.link, r.category)],
       ['Vendor', stationLabel(r.station_id, r.station)],
       ['Set', esc(r.set_name)],
       ['Price', r.price_cents && money(r.price_cents)],
@@ -533,7 +533,7 @@ function campfireDetail(r, personal) {
   return `
     ${detailHead('Campfire recipe', r.name)}
     ${traits([
-      ['Type', webLink(r.link, r.category, r.name)],
+      ['Type', webLink(r.link, r.category)],
       ['Made at', stationLabel(r.station_id, r.station)],
       ['Recipe cost', r.price_cents && money(r.price_cents)],
     ])}

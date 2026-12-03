@@ -431,6 +431,27 @@ def check(db, warnings):
                         AND id NOT IN (SELECT ingredient_id FROM ingredient_animals)"""):
         warnings.append(f"{name!r}: an animal material from no animal")
 
+    # Its own page is for a material from several animals; one from a
+    # single animal links through that animal's page.
+    for (iid,) in q("""SELECT id FROM ingredients WHERE source_type = 'animal'
+                       AND link IS NOT NULL
+                       AND (SELECT COUNT(*) FROM ingredient_animals
+                            WHERE ingredient_id = id) < 2"""):
+        warnings.append(f"{iid}: in {SPECIAL_LINKS}, but from one animal")
+
+    # ---- links -----------------------------------------------------------
+    # Only a web address becomes a link (render.js, build_pages.py): any
+    # other text is dropped there without a word, so say it here.
+    for table in ("animals", "plants", "ingredients", "recipes"):
+        if "link" not in columns_of(db, table):
+            continue
+        for key, link in q(f"""SELECT id, link FROM {table}
+                               WHERE link IS NOT NULL AND link != ''
+                               AND lower(link) NOT LIKE 'http://%'
+                               AND lower(link) NOT LIKE 'https://%'"""):
+            warnings.append(f"{table} {key}: link {link!r} is not a web "
+                            "address, so it links nowhere")
+
     # ---- plants ----------------------------------------------------------
     for (pid,) in q("""SELECT id FROM plants
                        WHERE id NOT IN (SELECT plant_id FROM ingredient_plants)"""):
