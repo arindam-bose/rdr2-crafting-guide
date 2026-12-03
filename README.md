@@ -6,7 +6,7 @@ What to craft in Red Dead Redemption 2, what it needs, and what you already have
 
 **Open it: <https://arindambose.com/rdr2-crafting-guide/>**
 
-Current version: 3.0.7
+Current version: 3.0.8
 
 ![A pixel-art cowboy by a campfire at dusk](images/pixel-cowboy-campfire-at-dusk-960.jpg)
 
@@ -109,7 +109,7 @@ design, and every screen.
 The reference data was gathered from community guides and wikis:
 [IGN](https://www.ign.com/wikis/red-dead-redemption-2),
 [RDR2 Map](https://rdr2map.com/),
-[Red Dead Wiki](https://reddead.fandom.com/wiki/Red_Dead_Redemption_2),
+[Red Dead Wiki contributors (Fandom)](https://reddead.fandom.com/wiki/Red_Dead_Redemption_2),
 [RankedBoost](https://rankedboost.com/red-dead-redemption-2/wiki-guides/),
 [RDR2.org](https://www.rdr2.org/wiki/),
 the [Red Dead Redemption II Crafting Personalized](https://www.notion.com/templates/red-dead-redemption-ii-crafting-personalized)

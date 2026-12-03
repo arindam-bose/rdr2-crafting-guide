@@ -393,10 +393,13 @@ export function materialDetail(material, { personal }) {
   // A pelt comes off one animal, and its weapon or bait sits in the
   // facts beside it.  Fat, meat and the common feathers come off a
   // dozen, each taken its own way, so they get a list instead: one
-  // merged "Weapon" line could not say which animal wants which.
+  // merged "Weapon" line could not say which animal wants which.  Some
+  // of those have a wiki page of their own (Animal Fat): it shows as the
+  // Item, as a misc. item's does.
   const [only] = animals.length === 1 ? animals : [];
   const facts = isAnimal
-    ? [['Animal', only && webLink(only.link, only.name)],
+    ? [['Item', !only && link && webLink(link, name)],
+       ['Animal', only && webLink(only.link, only.name)],
        ['Quality', qualityLabel(quality)],
        ['Type', esc(body_part)],
        ['Weapon', only && esc(only.weapon)],
