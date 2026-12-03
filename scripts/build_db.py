@@ -388,14 +388,9 @@ def build(workbook, out_path):
             warnings.append(f"{iid} is not in {sheet}: no link")
 
     # An animal material from several animals has no one animal page to
-    # link through, so the workbook may give it a page of its own.  An
-    # older workbook without the sheet still builds, those materials
-    # without a link.
-    if SPECIAL_LINKS not in book:
-        warnings.append(f"no {SPECIAL_LINKS!r} sheet: animal materials from "
-                        "several animals have no link")
-    for row in (read_sheet(book, SPECIAL_LINKS, ["ingredient_id", "link"],
-                           errors, warnings) if SPECIAL_LINKS in book else []):
+    # link through, so the workbook may give it a page of its own.
+    for row in read_sheet(book, SPECIAL_LINKS, ["ingredient_id", "link"],
+                          errors, warnings):
         here, iid = where(SPECIAL_LINKS, row), row["ingredient_id"]
         if iid not in kinds:
             errors.append(f"{here}: no ingredient {iid!r}")
