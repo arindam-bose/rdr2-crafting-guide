@@ -29,7 +29,8 @@ const CATEGORY_PLURAL = {
   Accessory: 'Accessories',
 };
 
-// By category's vendors, in the order the game's camp leads you to them.
+// By category's vendors, in the order the game's camp leads you to them;
+// any other vendor the data grows is listed after them.
 const VENDOR_ORDER = ['station-pearson', 'station-trapper', 'station-fence'];
 
 function pluralCategory(category) {
@@ -56,7 +57,7 @@ function generalNote() {
     </section>`;
 }
 
-/** The scoreboard itself, in Settings' tiles. */
+/** The scoreboard itself, in the tiles Settings uses too. */
 function scoreboard() {
   const s = store.stats();
 
@@ -83,11 +84,11 @@ function scoreboard() {
         }</div>
       </section>
 
-      ${animalsPanel(s.animals)}
+      ${animalsPanel(store.animalsDone())}
 
       <section class="panel panel-wide">
         <h3>By category</h3>
-        ${VENDOR_ORDER.map((id) => {
+        ${[...new Set([...VENDOR_ORDER, ...s.byCategory.map((c) => c.station_id)])].map((id) => {
           const rows = s.byCategory.filter((c) => c.station_id === id);
           if (!rows.length) return '';
           return `
@@ -104,8 +105,19 @@ function scoreboard() {
 export function mount(root) {
   const ledger = ledgerDialog();
 
+  // Every repaint replaces the page, so the focus is carried across:
+  // to the same control if it is still there, and from Turn on
+  // Personalize -- which the repaint takes away -- to the first thing
+  // on the scoreboard it brings.
   function update() {
+    const had = root.contains(document.activeElement) ? document.activeElement : null;
+    const key = had && (had.id || (had.hasAttribute('data-ledger') && 'ledger'));
     root.innerHTML = store.isPersonal() ? scoreboard() : generalNote();
+    if (key) {
+      const again = key === 'ledger' || key === 'st-personalize'
+        ? root.querySelector('[data-ledger]') : root.querySelector(`#${CSS.escape(key)}`);
+      again?.focus({ preventScroll: true });
+    }
     ledger.refresh();
   }
 

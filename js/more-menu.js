@@ -14,11 +14,20 @@
 
   const shut = () => { more.open = false; };
 
+  // A tap outside only shuts the menu: caught on the way down and
+  // stopped there, so it does not also land on what was under it -- a
+  // stepper on Inventory, a card on Materials.  A page picked from the
+  // menu shuts it and goes on to that page.
   document.addEventListener('click', (event) => {
     if (!more.open) return;
-    // A page picked from the menu, or a tap anywhere outside it.
-    if (!more.contains(event.target) || event.target.closest('.more-menu a')) shut();
-  });
+    if (!more.contains(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+      shut();
+    } else if (event.target.closest('.more-menu a')) {
+      shut();
+    }
+  }, true);
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !more.open) return;

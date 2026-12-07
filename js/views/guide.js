@@ -1,5 +1,5 @@
 // ============================================================
-// About and How to use -- the two pages of words in Settings.
+// About and How to use -- the two pages of words in Settings (under More).
 //
 // Dialogs, on the same plumbing as the ledger: opened from a line
 // in the About tile, with no address of their own.  Fixed text,
@@ -31,7 +31,7 @@ const ABOUT = `
       <p>The one thing that can go out is a visit count, and only if you
         accept the cookie banner: Google Analytics then sees which pages
         are opened, never what you log. Change your answer any time under
-        <strong>Cookie settings</strong> in Settings.</p>
+        <strong>Cookie settings</strong> in Settings (under More).</p>
       <p>The flip side is that your data lives only here. Use
         <strong>Back up</strong> at the top now and then, and keep the file
         somewhere safe.</p>
@@ -40,7 +40,7 @@ const ABOUT = `
   ${detailSection('Where it comes from', `
     <div class="prose">
       <p>The reference data was gathered from community guides and wikis,
-        credited under Acknowledgements in Settings. It is a fan-made tool,
+        credited under Acknowledgements in Settings (under More). It is a fan-made tool,
         not affiliated with or endorsed by Rockstar Games or Take-Two
         Interactive.</p>
       <p>Made with love by <a href="https://arindambose.com/" target="_blank"

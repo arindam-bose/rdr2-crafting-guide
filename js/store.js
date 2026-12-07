@@ -433,7 +433,8 @@ export async function importJSON(text) {
 }
 
 /**
- * A count of what is here, for the Settings page to report.
+ * A count of what is here: the Stats page's scoreboard, and the
+ * counts the ledger, import and Settings' erase read from it.
  *
  * Campfire recipes are never crafted or ticked off (see queries.js),
  * so every count below that means "crafted" -- made, spent, the
@@ -497,47 +498,55 @@ export function stats() {
       WHERE      r.repeatable = 0
       GROUP BY   st.id
       ORDER BY   made DESC`),
-    // Every animal some vendor recipe needs, split in two where it has
-    // a legendary as well -- the Legendary Wolf is a different hunt from
-    // a wolf -- and whether each is done: nothing left to hunt it for.
-    // That is every Pearson, Trapper and Fence recipe made from it
-    // either crafted or covered by what is already held where its vendor
-    // draws from (the Fence on the Satchel), pooled per material and
-    // place, so two recipes at one vendor cannot both count the same
-    // pelt.  No material a vendor wants comes from more than one animal,
-    // so none is counted against an animal another could have supplied.
-    animals: db.all(`
-      WITH uses AS (
-        SELECT   a.id AS id, a.name AS name, a.type AS type,
-                 COALESCE(i.quality = 'Legendary', 0)        AS legendary,
-                 ri.ingredient_id AS ingredient_id, ri.qty AS qty,
-                 r.id AS recipe_id, st.location_id AS location_id,
-                 COALESCE(t.state, 'wanted') = 'done'        AS made
-        FROM     animals a
-        JOIN     ingredient_animals ia ON ia.animal_id = a.id
-        JOIN     ingredients i         ON i.id = ia.ingredient_id
-        JOIN     recipe_ingredients ri ON ri.ingredient_id = i.id
-        JOIN     recipes r             ON r.id = ri.recipe_id AND r.repeatable = 0
-        JOIN     stations st           ON st.id = r.station_id
-        LEFT JOIN targets t            ON t.recipe_id = r.id
-      ),
-      wants AS (
-        SELECT   u.id, u.legendary,
-                 SUM(CASE WHEN u.made THEN 0 ELSE u.qty END) <= COALESCE(MAX(inv.qty), 0) AS covered
-        FROM     uses u
-        LEFT JOIN inventory inv ON inv.ingredient_id = u.ingredient_id
-                               AND inv.location_id   = u.location_id
-        GROUP BY u.id, u.legendary, u.ingredient_id, u.location_id
-      )
-      SELECT   u.id, u.name, u.type, u.legendary,
-               COUNT(DISTINCT u.recipe_id)                          AS recipes,
-               COUNT(DISTINCT CASE WHEN u.made THEN u.recipe_id END) AS made,
-               (SELECT MIN(w.covered) FROM wants w
-                WHERE  w.id = u.id AND w.legendary = u.legendary)   AS done
-      FROM     uses u
-      GROUP BY u.id, u.legendary
-      ORDER BY u.name`),
   };
+}
+
+/**
+ * The animals Stats lists as done -- apart from stats(), which the
+ * ledger, import and erase read just for a count, since this one
+ * pools stock for every material a vendor wants.
+ */
+export function animalsDone() {
+  // Every animal some vendor recipe needs, split in two where it has
+  // a legendary as well -- the Legendary Wolf is a different hunt from
+  // a wolf -- and whether each is done: nothing left to hunt it for.
+  // That is every Pearson, Trapper and Fence recipe made from it
+  // either crafted or covered by what is already held where its vendor
+  // draws from (the Fence on the Satchel), pooled per material and
+  // place, so two recipes at one vendor cannot both count the same
+  // pelt.  No material a vendor wants comes from more than one animal,
+  // so none is counted against an animal another could have supplied.
+  return db.all(`
+    WITH uses AS (
+      SELECT   a.id AS id, a.name AS name, a.type AS type,
+               COALESCE(i.quality = 'Legendary', 0)        AS legendary,
+               ri.ingredient_id AS ingredient_id, ri.qty AS qty,
+               r.id AS recipe_id, st.location_id AS location_id,
+               COALESCE(t.state, 'wanted') = 'done'        AS made
+      FROM     animals a
+      JOIN     ingredient_animals ia ON ia.animal_id = a.id
+      JOIN     ingredients i         ON i.id = ia.ingredient_id
+      JOIN     recipe_ingredients ri ON ri.ingredient_id = i.id
+      JOIN     recipes r             ON r.id = ri.recipe_id AND r.repeatable = 0
+      JOIN     stations st           ON st.id = r.station_id
+      LEFT JOIN targets t            ON t.recipe_id = r.id
+    ),
+    wants AS (
+      SELECT   u.id, u.legendary,
+               SUM(CASE WHEN u.made THEN 0 ELSE u.qty END) <= COALESCE(MAX(inv.qty), 0) AS covered
+      FROM     uses u
+      LEFT JOIN inventory inv ON inv.ingredient_id = u.ingredient_id
+                             AND inv.location_id   = u.location_id
+      GROUP BY u.id, u.legendary, u.ingredient_id, u.location_id
+    )
+    SELECT   u.id, u.name, u.type, u.legendary,
+             COUNT(DISTINCT u.recipe_id)                          AS recipes,
+             COUNT(DISTINCT CASE WHEN u.made THEN u.recipe_id END) AS made,
+             (SELECT MIN(w.covered) FROM wants w
+              WHERE  w.id = u.id AND w.legendary = u.legendary)   AS done
+    FROM     uses u
+    GROUP BY u.id, u.legendary
+    ORDER BY u.name`);
 }
 
 /**

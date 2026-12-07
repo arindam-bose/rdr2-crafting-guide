@@ -722,7 +722,7 @@ function demandRow(d, personal) {
 
 /**
  * A labelled count against its total, with a bar: a card's vendor
- * demand (have/needed), and Settings' crafted tallies (made/total).
+ * demand (have/needed), and Stats' crafted tallies (made/total).
  * `mark` is an icon's markup; `label` and `aria` are plain text.
  */
 export function tallyRow({ label, mark = '', colour = '', count, total,

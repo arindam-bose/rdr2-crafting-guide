@@ -912,7 +912,7 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 .icon-fence     { background-image: url('images/icons/parchment/fence-inverse.png'); }
 .icon-crafted   { background-image: url('images/icons/parchment/checkbox-checked.png'); }
 .icon-uncrafted { background-image: url('images/icons/parchment/checkbox-unchecked.png'); }
-/* The four pages, on the tabs. */
+/* The pages, on the tabs and in More's menu. */
 .icon-materials { background-image: url('images/icons/parchment/materials-inverse.png'); }
 .icon-recipes   { background-image: url('images/icons/parchment/recipes-inverse.png'); }
 .icon-inventory { background-image: url('images/icons/parchment/inventory-inverse.png'); }
@@ -1217,13 +1217,12 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 }
 
 /* Stats' groups -- Animals done's lists, By category's vendors -- each
-   under a caption.  Animals done's names are each edged
-   like a tally row -- green when crafted, the plain edge By category's
-   rows wear when only held. */
-.stat-group .list-label { margin: 4px 0 6px; }
-/* Columns of one width in every group, so a vendor with two categories
-   lines up under one with ten rather than stretching across the row. */
+   under a caption, in columns of one width in every group, so a vendor
+   with two categories lines up under one with ten rather than
+   stretching across the row. */
 .stat-group .stat-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+/* Animals done's names, edged like a tally row: green when crafted,
+   the plain edge By category's rows wear when only held. */
 .done-row {
   padding-left: 9px;
   border-left: 3px solid var(--ok);
@@ -2003,7 +2002,8 @@ ul.buff li::before {
   color: var(--ink-label);
 }
 
-/* The way back in, above an empty Inventory: a note and one button,
+/* The way back in, above an empty Inventory -- and the switch to
+   Personalize, on Inventory and Stats in General: a note and one button,
    set apart the way a Settings panel is. */
 .restore-offer {
   display: flex;
@@ -2523,7 +2523,7 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
   color: var(--ink-label);
 }
 
-/* Settings' captions, the tiles' own and the ones inside them, are
+/* Settings' and Stats' captions, the tiles' own and the ones inside them, are
    written in sentence case, the way a dialog's are. */
 .panel .list-label { margin: 0 0 8px; text-transform: none; }
 

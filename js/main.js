@@ -220,7 +220,7 @@ function show({ name, id }) {
   current?.focus?.(id);
 
   // Not when the address opens a card: the dialog has the focus then.
-  // Settings has no search box, so nothing is found there.
+  // Stats and Settings have no search box, so nothing is found there.
   if (arrived && !id && typesFirst.matches) {
     view.querySelector('.toolbar input[type="search"]')?.focus({ preventScroll: true });
   }
