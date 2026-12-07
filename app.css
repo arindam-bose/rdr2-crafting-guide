@@ -1241,6 +1241,8 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 .demand.yellow { border-left-color: var(--station-yellow); }
 .demand.pink   { border-left-color: var(--station-pink); }
 .demand.green  { border-left-color: var(--station-green); }
+/* Stats' tallies once complete: green, like a crafted animal's edge. */
+.demand.complete { border-left-color: var(--ok); }
 
 .demand .station { color: var(--ink-dim); }
 .demand .qty { font-variant-numeric: tabular-nums; white-space: nowrap; }

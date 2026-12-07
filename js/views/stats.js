@@ -177,10 +177,14 @@ function doneList(caption, group) {
     </div>`;
 }
 
-/** A made/total tally, with its bar -- `mark` the vendor's icon, where there is one. */
+/** A made/total tally, with its bar -- `mark` the vendor's icon, where there is one, and
+ *  the left edge green once every one is made. */
 function progressRow(label, made, total, { colour = '', mark = '', aria = '' } = {}) {
+  // A row in the vendor's colour keeps it; any other is plain until it
+  // is complete, then green, as a done animal's edge is.
+  const edge = colour || (total && made === total ? 'complete' : '');
   return tallyRow({
-    label, mark, colour, count: made, total, countClass: made ? 'have' : '',
+    label, mark, colour: edge, count: made, total, countClass: made ? 'have' : '',
     aria: aria || `${made} of ${total} crafted for ${label}`,
     pct: total ? Math.round((made / total) * 100) : 0,
   });
