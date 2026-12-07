@@ -291,7 +291,8 @@ hand.
       views/toolbar.js    search, filters, chips, sort, the rules between
                           them and the pager, shared by Materials, Recipes
                           and Inventory
-      toast.js            the undo toast, which follows an open dialog
+      toast.js            the undo toast, which follows an open dialog; its x
+                          sits behind a rule, well clear of Undo
       theme.js            parchment or leather, remembered per device
       main.js             boot and hash routing
       more-menu.js        the tab bar's More menu (Stats, Settings): shut on

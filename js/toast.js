@@ -51,14 +51,20 @@ export function toast(message, action = null) {
     element.append(button);
   }
 
-  // A way out that does not depend on waiting.
+  // A way out that does not depend on waiting -- set off from the
+  // action by a rule and a wide gap, so a thumb aimed at Undo cannot
+  // land on it, or the other way round.
+  const rule = document.createElement('span');
+  rule.className = 'toast-rule';
+  rule.setAttribute('aria-hidden', 'true');
+
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'toast-close close-btn';
   close.setAttribute('aria-label', 'Dismiss');
   close.textContent = 'x';
   close.addEventListener('click', dismiss);
-  element.append(close);
+  element.append(rule, close);
 
   element.hidden = false;
   timer = setTimeout(dismiss, action?.duration ?? DURATION);
