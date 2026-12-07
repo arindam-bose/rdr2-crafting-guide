@@ -149,9 +149,8 @@ function animalsPanel(animals) {
       <h3>Animals done</h3>
       <p class="note">An animal is done once every Pearson, Trapper and Fence
         recipe made from it is crafted, or you already hold what is left at
-        that vendor - nothing more to hunt it for. Each one below shows how
-        many of its recipes are crafted; a bar short of full is held, still
-        to craft.</p>
+        that vendor - nothing more to hunt it for. A solid edge: all
+        crafted. A dashed edge: you hold what is left, still to craft.</p>
       <div class="stat-grid">${tallies}</div>
       ${doneList('Animals and birds', plain)}
       ${doneList('Legendary animals', legendary)}
@@ -159,14 +158,17 @@ function animalsPanel(animals) {
 }
 
 /**
- * One caption's worth of done animals, as By category's rows: its
- * recipes crafted out of all of them, so a bar short of full is an
- * animal done on what you hold rather than on what you have made.
- * The caption says Legendary, so the rows under it need not.
+ * One caption's worth of done animals: just the names, in By
+ * category's grid, each edged on the left -- solid when every recipe
+ * is crafted, dashed when it is done on what you hold, with crafting
+ * still to do.  The caption says Legendary, so the rows need not.
  */
 function doneList(caption, group) {
-  const rows = group.filter((a) => a.done).map((a) =>
-    progressRow(a.name, a.made, a.recipes)).join('');
+  const rows = group.filter((a) => a.done).map((a) => {
+    const crafted = a.made === a.recipes;
+    return `<div class="done-row${crafted ? '' : ' held'}">${esc(a.name)}<span
+      class="sr-only">${crafted ? ': crafted' : ': held, still to craft'}</span></div>`;
+  }).join('');
 
   return `
     <div class="done-group">

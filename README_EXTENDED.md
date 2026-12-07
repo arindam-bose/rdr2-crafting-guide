@@ -797,11 +797,11 @@ with a bar each, by vendor and by category, and **Animals done**: the animals
 and birds with nothing left to hunt them for. One is done once every Pearson,
 Trapper and Fence recipe made from it is either crafted or covered by what is
 already held where its vendor draws from (the Fence on the Satchel), pooled per
-material and place so two recipes cannot both count one pelt. Each done animal is a row like By category's -- its
-recipes crafted out of all of them -- so a bar short of full is one done on
-stock, still to craft. A legendary is its own hunt, so
+material and place so two recipes cannot both count one pelt. Each done animal is listed by name alone, in By
+category's grid, edged on the left: solid when every recipe is crafted, dashed
+when it is done on stock, still to craft. A legendary is its own hunt, so
 the Legendary Wolf is counted and listed apart from the wolf (under a
-*Legendary animals* caption, so its row just says Wolf), by whether the
+*Legendary animals* caption, so its name just says Wolf), by whether the
 material is stamped Legendary; tallies are Animals, Birds and Legendary. No
 material a vendor wants comes from more than one animal, so an animal is never
 held up by a recipe another could have supplied; fish feed no vendor recipe,
