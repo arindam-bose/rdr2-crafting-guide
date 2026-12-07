@@ -29,6 +29,9 @@ const CATEGORY_PLURAL = {
   Accessory: 'Accessories',
 };
 
+// By category's vendors, in the order the game's camp leads you to them.
+const VENDOR_ORDER = ['station-pearson', 'station-trapper', 'station-fence'];
+
 function pluralCategory(category) {
   if (!category) return category;
   const words = category.split(' ');
@@ -84,10 +87,16 @@ function scoreboard() {
 
       <section class="panel panel-wide">
         <h3>By category</h3>
-        <div class="stat-grid">${
-          s.byCategory.map((c) =>
-            progressRow(pluralCategory(c.category), c.made, c.total)).join('')
-        }</div>
+        ${VENDOR_ORDER.map((id) => {
+          const rows = s.byCategory.filter((c) => c.station_id === id);
+          if (!rows.length) return '';
+          return `
+            <div class="stat-group">
+              <p class="list-label">${icon(stationIcon(id))}${esc(rows[0].station)}</p>
+              <div class="stat-grid">${rows.map((c) =>
+                progressRow(pluralCategory(c.category), c.made, c.total)).join('')}</div>
+            </div>`;
+        }).join('')}
       </section>
     </div>`;
 }
@@ -171,7 +180,7 @@ function doneList(caption, group) {
   }).join('');
 
   return `
-    <div class="done-group">
+    <div class="stat-group">
       <p class="list-label">${esc(caption)}</p>
       ${rows ? `<div class="stat-grid">${rows}</div>` : '<p class="note">None yet.</p>'}
     </div>`;

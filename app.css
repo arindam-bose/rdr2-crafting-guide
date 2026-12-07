@@ -1216,10 +1216,14 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
   gap: 6px 16px;
 }
 
-/* Stats' Animals done: a caption over each list of names, each edged
+/* Stats' groups -- Animals done's lists, By category's vendors -- each
+   under a caption.  Animals done's names are each edged
    like a tally row -- green when crafted, the plain edge By category's
    rows wear when only held. */
-.done-group .list-label { margin: 4px 0 6px; }
+.stat-group .list-label { margin: 4px 0 6px; }
+/* Columns of one width in every group, so a vendor with two categories
+   lines up under one with ten rather than stretching across the row. */
+.stat-group .stat-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .done-row {
   padding-left: 9px;
   border-left: 3px solid var(--ok);

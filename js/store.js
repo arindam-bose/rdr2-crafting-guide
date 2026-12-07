@@ -471,14 +471,19 @@ export function stats() {
         WHERE    s.set_type = 'outfit'
         GROUP BY s.id
         HAVING   MIN(COALESCE(t.state, 'wanted') = 'done') = 1)`),
+    // Each category is sold by one vendor, so the vendor rides along
+    // for Stats to group them under.
     byCategory: db.all(`
       SELECT     r.category                                       AS category,
+                 st.id                                             AS station_id,
+                 st.name                                           AS station,
                  COUNT(*)                                          AS total,
                  SUM(CASE WHEN t.state = 'done' THEN 1 ELSE 0 END) AS made
       FROM       recipes r
+      JOIN       stations st ON st.id = r.station_id
       LEFT JOIN  targets t ON t.recipe_id = r.id
       WHERE      r.repeatable = 0 AND r.category IS NOT NULL
-      GROUP BY   r.category
+      GROUP BY   st.id, r.category
       ORDER BY   r.category`),
     byVendor: db.all(`
       SELECT     st.id                                             AS station_id,
