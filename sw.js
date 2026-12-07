@@ -43,7 +43,7 @@ function themeIcons() {
     'images/icons/leather/coffee.png',
     'images/icons/external-link.svg',   // a mask, the same in both themes
     ...['parchment', 'leather'].flatMap((theme) =>
-      ['download-inverse', 'upload-inverse', 'erase-inverse'].map((name) => `images/icons/${theme}/${name}.svg`)),
+      ['download-inverse', 'upload-inverse', 'erase-inverse', 'more-inverse', 'stats-inverse'].map((name) => `images/icons/${theme}/${name}.svg`)),
   ];
 }
 
@@ -90,6 +90,7 @@ const SHELL = [
   'js/dialog.js',
   'js/nav.js',
   'js/history-nav.js',
+  'js/more-menu.js',
   'js/toast.js',
   'js/theme.js',
   'js/prefs.js',

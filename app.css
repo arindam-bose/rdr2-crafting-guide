@@ -568,7 +568,8 @@ body > main { flex: 1 0 auto; }
   padding-bottom: var(--tabs-inset);
 }
 
-.tabs a {
+.tabs > a,
+.tab-more > summary {
   flex: 1;
   padding: 0 4px;
   height: var(--tabs-h);
@@ -582,8 +583,9 @@ body > main { flex: 1 0 auto; }
   border-top: 2px solid transparent;
 }
 
-.tabs a[aria-current="page"],
-.tabs a.here {
+.tabs > a[aria-current="page"],
+.tabs > a.here,
+.tab-more.here > summary {
   color: var(--ink);
   border-top-color: var(--accent-text);
   background: var(--surface-2);
@@ -598,7 +600,8 @@ body > main { flex: 1 0 auto; }
 .tabs .icon { flex: 0 0 auto; margin-right: 0; }
 
 @media (max-width: 719px) {
-  .tabs a {
+  .tabs > a,
+  .tab-more > summary {
     position: relative;
     flex-direction: column;
     gap: 3px;
@@ -635,7 +638,8 @@ body > main { flex: 1 0 auto; }
     justify-content: center;
     gap: 4px;
   }
-  .tabs a {
+  .tabs > a,
+  .tab-more > summary {
     flex: 0 0 auto;
     height: 48px;
     font-size: 1.15rem;
@@ -643,11 +647,88 @@ body > main { flex: 1 0 auto; }
     border-top: 0;
     border-bottom: 2px solid transparent;
   }
-  .tabs a[aria-current="page"],
-  .tabs a.here {
+  .tabs > a[aria-current="page"],
+  .tabs > a.here,
+  .tab-more.here > summary {
     border-bottom-color: var(--accent-text);
     background: transparent;
   }
+}
+
+/* More: a tab whose menu holds the pages that are not used every
+   visit -- Stats and Settings.  A <details>, so the summary is the
+   tab and the menu hangs off it: up from the bar on a phone, down
+   from it on a wide screen.  Its own entries are a list, not tabs. */
+.tab-more {
+  flex: 1;
+  position: relative;
+  display: flex;
+}
+.tab-more > summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.tab-more > summary::-webkit-details-marker { display: none; }
+.tab-more[open] > summary { color: var(--ink); }
+
+/* Open, the menu has to clear everything pinned over the page -- the
+   toast, the cookie banner, a save bar -- and it can only rise as far
+   as the bar it hangs from, so the bar rises with it. */
+.tabs:has(> .tab-more[open]),
+.chrome:has(.tab-more[open]) { z-index: 85; }
+
+.more-menu {
+  position: absolute;
+  right: 6px;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / .22);
+}
+.more-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-dim);
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+.more-menu a:hover,
+.more-menu a:focus-visible { color: var(--ink); background: var(--surface-2); }
+.more-menu a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent-text);
+}
+.more-menu .icon { width: 1.4em; height: 1.4em; margin-right: 0; }
+
+@media (min-width: 720px) {
+  .tab-more { flex: 0 0 auto; }
+  .more-menu {
+    bottom: auto;
+    top: calc(100% + 4px);
+    right: 0;
+  }
+  /* A caret, so a mouse can tell it opens a menu rather than a page. */
+  .tab-more > summary::after {
+    content: "";
+    width: 0; height: 0;
+    margin-left: 2px;
+    border: 5px solid transparent;
+    border-top-color: currentColor;
+    border-bottom-width: 0;
+    transition: transform .15s;
+  }
+  .tab-more[open] > summary::after { transform: rotate(180deg); }
 }
 
 /* ---------- cover art ---------- */
@@ -831,11 +912,13 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 .icon-fence     { background-image: url('images/icons/parchment/fence-inverse.png'); }
 .icon-crafted   { background-image: url('images/icons/parchment/checkbox-checked.png'); }
 .icon-uncrafted { background-image: url('images/icons/parchment/checkbox-unchecked.png'); }
-/* The four pages, on the tabs. */
+/* The pages, on the tabs and in More's menu. */
 .icon-materials { background-image: url('images/icons/parchment/materials-inverse.png'); }
 .icon-recipes   { background-image: url('images/icons/parchment/recipes-inverse.png'); }
 .icon-inventory { background-image: url('images/icons/parchment/inventory-inverse.png'); }
 .icon-settings  { background-image: url('images/icons/parchment/settings-inverse.png'); }
+.icon-more      { background-image: url('images/icons/parchment/more-inverse.svg'); }
+.icon-stats     { background-image: url('images/icons/parchment/stats-inverse.svg'); }
 
 :root[data-theme="leather"] .icon-crafted   { background-image: url('images/icons/leather/checkbox-checked.png'); }
 :root[data-theme="leather"] .icon-uncrafted { background-image: url('images/icons/leather/checkbox-unchecked.png'); }
@@ -852,6 +935,8 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 :root[data-theme="leather"] .icon-recipes   { background-image: url('images/icons/leather/recipes-inverse.png'); }
 :root[data-theme="leather"] .icon-inventory { background-image: url('images/icons/leather/inventory-inverse.png'); }
 :root[data-theme="leather"] .icon-settings  { background-image: url('images/icons/leather/settings-inverse.png'); }
+:root[data-theme="leather"] .icon-more      { background-image: url('images/icons/leather/more-inverse.svg'); }
+:root[data-theme="leather"] .icon-stats     { background-image: url('images/icons/leather/stats-inverse.svg'); }
 
 /* The coffee cup sits on the amber Buy me a coffee button, under black
    lettering, in both themes -- so it takes the dark disc in both, which
@@ -1122,14 +1207,29 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 
 .demands { display: flex; flex-direction: column; gap: 6px; }
 
-/* Your stats' crafted-by-category tally: the same demand row, but two
+/* Stats' crafted-by-category tally: the same demand row, but two
    to a line once there is room, since a dozen and more categories in
-   one narrow column would make the dialog a long scroll. */
+   one narrow column would make the page a long scroll. */
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 6px 16px;
 }
+
+/* Stats' groups -- Animals done's lists, By category's vendors -- each
+   under a caption, in columns of one width in every group, so a vendor
+   with two categories lines up under one with ten rather than
+   stretching across the row. */
+.stat-group .stat-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+/* Animals done's names, edged like a tally row: green when crafted,
+   the plain edge By category's rows wear when only held. */
+.done-row {
+  padding-left: 9px;
+  border-left: 3px solid var(--ok);
+  font-size: .85rem;
+  line-height: 1.6;
+}
+.done-row.held { border-left-color: var(--line); }
 
 .demand {
   display: grid;
@@ -1144,6 +1244,8 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 .demand.yellow { border-left-color: var(--station-yellow); }
 .demand.pink   { border-left-color: var(--station-pink); }
 .demand.green  { border-left-color: var(--station-green); }
+/* Stats' tallies once complete: green, like a crafted animal's edge. */
+.demand.complete { border-left-color: var(--ok); }
 
 .demand .station { color: var(--ink-dim); }
 .demand .qty { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1859,7 +1961,7 @@ ul.buff li::before {
   cursor: pointer;
 }
 .ghost-btn:hover:not(:disabled, [aria-disabled="true"]) { color: var(--ink); border-color: var(--ink-faint); }
-/* View your stats in General: there is nothing of yours to count. */
+/* A button that cannot act yet -- Check for updates while it checks. */
 .ghost-btn:is(:disabled, [aria-disabled="true"]) { color: var(--ink-faint); opacity: .55; cursor: not-allowed; }
 
 /* ---------- inventory: entry, one location at a time ---------- */
@@ -1900,7 +2002,8 @@ ul.buff li::before {
   color: var(--ink-label);
 }
 
-/* The way back in, above an empty Inventory: a note and one button,
+/* The way back in, above an empty Inventory -- and the switch to
+   Personalize, on Inventory and Stats in General: a note and one button,
    set apart the way a Settings panel is. */
 .restore-offer {
   display: flex;
@@ -2420,7 +2523,7 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
   color: var(--ink-label);
 }
 
-/* Settings' captions, the tiles' own and the ones inside them, are
+/* Settings' and Stats' captions, the tiles' own and the ones inside them, are
    written in sentence case, the way a dialog's are. */
 .panel .list-label { margin: 0 0 8px; text-transform: none; }
 
@@ -2958,11 +3061,21 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
 .toast-text { flex: 1; }
 
 
+/* The rule between the action and the dismiss, with room on both
+   sides: the toast's own gap, and a margin on top of it, so Undo and
+   the x are never one slip of a thumb apart. */
+.toast-rule {
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 1px;
+  margin: 0 8px;
+  background: var(--line);
+}
 .toast .toast-close {
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  margin: -4px -4px -4px 0;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px -6px 0;
   font-size: 1.1rem;
 }
 @media (min-width: 720px) { .toast { bottom: 20px; } }
@@ -3019,7 +3132,7 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
 h1, h2,
 .page-title,
 .topbar .brand,
-.tabs a {
+.tabs a, .tab-more summary {
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: .04em;
@@ -3053,7 +3166,7 @@ h3,
 
 /* Tracking each face needs at each size it is used. */
 .page-title { letter-spacing: .06em; }
-.tabs a     { letter-spacing: .07em; }
+.tabs a, .tab-more summary { letter-spacing: .07em; }
 .card h3    { letter-spacing: .05em; }
 .badge, .list-label, .panel h3, .trait dt, .detail-kicker,
 .entry .reason { letter-spacing: .09em; }

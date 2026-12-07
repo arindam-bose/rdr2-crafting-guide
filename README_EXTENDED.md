@@ -284,15 +284,20 @@ hand.
       views/recipes.js    the catalogue, and the recipe dialog you craft in
       views/settings.js   backup and restore, reset, About with
                           the home-screen install, and the Support tile
-      views/ledger.js     the history, as a dialog opened from Your stats
-      views/stats.js      Your stats, as a dialog opened from the Stats tile
+      views/ledger.js     the history, as a dialog opened from Stats
+      views/stats.js      Stats, a page under More: your scoreboard in
+                          Personalize, the switch to it in General
       views/guide.js      About and How to use, as dialogs from Settings
       views/toolbar.js    search, filters, chips, sort, the rules between
                           them and the pager, shared by Materials, Recipes
                           and Inventory
-      toast.js            the undo toast, which follows an open dialog
+      toast.js            the undo toast, which follows an open dialog; its x
+                          sits behind a rule, well clear of Undo
       theme.js            parchment or leather, remembered per device
       main.js             boot and hash routing
+      more-menu.js        the tab bar's More menu (Stats, Settings): shut on
+                          a tap outside, Esc, or a page picked; classic, so
+                          the static pages load it too
       backup.js           backups: download, restore, and when one is due
       import.js           bringing a backup back from anywhere: the masthead's
                           Import, a dropped file, Settings, Inventory; the
@@ -774,21 +779,45 @@ always what it is. The same rule (`store.reasonFor`) holds for the buttons in a
 material's dialog, and every screen names a location the same way: *in the
 Satchel*, *with Pearson*.
 
-### Settings and the ledger
+### Stats, Settings and the ledger
 
-**Your stats** is a scoreboard over the same ledger and targets, opened as a
-dialog from the Stats tile in Settings: materials
+The tab bar's fourth tab is **More**, a menu of the two pages not used every
+visit: **Stats** and **Settings**. It is a plain `<details>`, so it opens with
+no script at all -- the static pages share its markup -- and `js/more-menu.js`
+shuts it on a tap outside, Esc, or a page picked. The tab is lit while either
+of its pages is showing.
+
+**Stats** is a scoreboard over the same ledger and targets, a page of its own
+(`#/stats`), shown only in Personalize: in General it says what it would track
+and offers **Turn on Personalize** -- no account or sign-in, the same switch as
+the masthead's. It shows materials
 held, recipes crafted against the 165 that can be, money
 spent crafting, and how many of the sixteen wearable outfits are complete —
 every piece in a set crafted, not just started. Below that, two breakdowns
-with a bar each, by vendor and by category. All of it, the outfit count
+with a bar each, by vendor and by category -- the categories grouped under
+the vendor who sells them, Pearson, Trapper, then Fence, since each category
+belongs to just one -- and **Animals done**: the animals
+and birds with nothing left to hunt them for. One is done once every Pearson,
+Trapper and Fence recipe made from it is either crafted or covered by what is
+already held where its vendor draws from (the Fence on the Satchel), pooled per
+material and place so two recipes cannot both count one pelt. Each done animal is listed by name alone, in By
+category's grid, edged on the left: green when every recipe is crafted, the
+plain edge By category's rows wear when it is done on stock, still to craft. The tallies follow the same rule: an
+Animals, Birds, Legendary or category row is edged plain until it is complete,
+then green; the vendor rows keep their vendor's colour. A legendary is its own hunt, so
+the Legendary Wolf is counted and listed apart from the wolf (under a
+*Legendary animals* caption, so its name just says Wolf), by whether the
+material is stamped Legendary; tallies are Animals, Birds and Legendary. No
+material a vendor wants comes from more than one animal, so an animal is never
+held up by a recipe another could have supplied; fish feed no vendor recipe,
+so none appear. All of it, the outfit count
 included, only ever counts the one-time vendor recipes: a campfire recipe has
 no crafted/not-crafted state to tally (see Two layers, above), so it sits
-outside every number in this dialog. Categories are stored singular (`Boot`,
-not `Boots`) so the Recipes filter reads as one kind of thing; this dialog
+outside every number on this page. Categories are stored singular (`Boot`,
+not `Boots`) so the Recipes filter reads as one kind of thing; this page
 pluralises them back on the way out, since a tally is a count of several.
 
-The ledger opens as a dialog from the *Ledger entries* count in Your stats — it is
+The ledger opens as a dialog from the *Ledger entries* count in Stats — it is
 the one thing here that grows without limit, and a page that is mostly history
 buries the controls underneath it. It lists what changed, where, when and why,
 newest first and paged, with the recipe named on a crafting row. An entry naming

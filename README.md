@@ -6,7 +6,7 @@ What to craft in Red Dead Redemption 2, what it needs, and what you already have
 
 **Open it: <https://arindambose.com/rdr2-crafting-guide/>**
 
-Current version: 3.0.8
+Current version: 3.0.20
 
 ![A pixel-art cowboy by a campfire at dusk](images/pixel-cowboy-campfire-at-dusk-960.jpg)
 
@@ -33,7 +33,10 @@ now and what you are still short of.
   you hold against what each vendor wants, and moves anything crafted out
   of the way.
 - **Works offline** once it has loaded, and installs to your home screen.
-- **Two looks**: parchment or leather, set in Settings.
+- **Your stats**: in Personalize, **More → Stats** tracks your progress -
+  recipes crafted by vendor and category, money spent, outfits completed,
+  and the animals you are done hunting.
+- **Two looks**: parchment or leather, set in **More → Settings**.
 
 ### Your data stays with you
 
@@ -41,7 +44,7 @@ There is no account and no server behind the guide. The recipes ship with the
 page, and everything you log stays in your browser: nothing you enter is ever
 uploaded. The one thing that can go out is a visit count, and only if you
 accept the cookie banner: Google Analytics then sees which pages are opened,
-never what you log. **Cookie settings**, in Settings' About tile, changes
+never what you log. **Cookie settings**, in Settings' About tile (under **More**), changes
 your answer.
 
 The flip side is that your data lives only in that browser. Use **Back up** now
@@ -81,14 +84,14 @@ and then, and keep the file somewhere safe.
 5. **Keep a backup.** **Back up** at the top saves everything to one file, and
    a dot on it says when one is due. To restore, use **Import** beside it (in
    Personalize), drop the file anywhere on the page, or use **Bring it back**
-   in Settings. One file at a time; you're asked before anything is replaced.
+   in **More → Settings**. One file at a time; you're asked before anything is replaced.
 
-**Install it:** open **Settings → On your home screen**. Where your browser
+**Install it:** open **More → Settings → On your home screen**. Where your browser
 allows it, that tile has an **Install** button; elsewhere it gives your
 browser's own steps.
 
 **Stay up to date:** the version is shown beside the name at the top. A new
-one downloads by itself; **Settings → Offline → Check for updates** looks for
+one downloads by itself; **More → Settings → Offline → Check for updates** looks for
 one now, and offers a reload once it is ready.
 
 ## Run it yourself

@@ -326,8 +326,18 @@ def page(*, root, path, title, description, crumbs, tab, body, csp, theme, wide=
         f'<span class="icon icon-{ico}" aria-hidden="true"></span>{label}</a>'
         for route, label, ico in (('materials', 'Materials', 'materials'),
                                   ('recipes', 'Recipes', 'recipes'),
-                                  ('inventory', 'Inventory', 'inventory'),
-                                  ('settings', 'Settings', 'settings')))
+                                  ('inventory', 'Inventory', 'inventory')))
+    # More, as index.html draws it: a <details> menu of Stats and Settings.
+    more = '\n      '.join(
+        f'<a href="{root}#/{route}"><span class="icon icon-{route}" aria-hidden="true"></span>{label}</a>'
+        for route, label in (('stats', 'Stats'), ('settings', 'Settings')))
+    tabs += f'''
+    <details class="tab-more">
+      <summary><span class="icon icon-more" aria-hidden="true"></span>More</summary>
+      <div class="more-menu">
+      {more}
+      </div>
+    </details>'''
 
     return f'''<!doctype html>
 {MARKER}
@@ -355,6 +365,7 @@ def page(*, root, path, title, description, crumbs, tab, body, csp, theme, wide=
 <script defer src="{root}js/version.js"></script>
 <script defer src="{root}js/analytics.js"></script>
 <script defer src="{root}js/history-nav.js"></script>
+<script defer src="{root}js/more-menu.js"></script>
 <script type="application/ld+json">{crumb_ld}</script>
 {theme}
 </head>
