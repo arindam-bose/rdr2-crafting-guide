@@ -149,9 +149,13 @@ function animalsPanel(animals) {
       <h3>Animals done</h3>
       <p class="note">An animal is done once every Pearson, Trapper and Fence
         recipe made from it is crafted, or you already hold what is left at
-        that vendor - nothing more to hunt it for. A tag with a dashed edge
-        is done on what you hold, with crafting still to do.</p>
+        that vendor - nothing more to hunt it for.</p>
       <div class="stat-grid">${tallies}</div>
+      <!-- The key to the tags' edges, drawn as the tags themselves. -->
+      <ul class="done-animals done-key" aria-label="Key">
+        <li>Crafted</li>
+        <li class="held">Held, still to craft</li>
+      </ul>
       ${doneList('Animals and birds', plain, '')}
       ${doneList('Legendary animals', legendary, 'Legendary ')}
     </section>`;

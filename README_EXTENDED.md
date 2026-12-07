@@ -798,7 +798,8 @@ and birds with nothing left to hunt them for. One is done once every Pearson,
 Trapper and Fence recipe made from it is either crafted or covered by what is
 already held where its vendor draws from (the Fence on the Satchel), pooled per
 material and place so two recipes cannot both count one pelt. A tag done on
-stock rather than crafting has a dashed edge. A legendary is its own hunt, so
+stock rather than crafting has a dashed edge, and a key under the tallies --
+two sample tags, *Crafted* and *Held, still to craft* -- says so. A legendary is its own hunt, so
 the Legendary Wolf is counted and listed apart from the wolf, by whether the
 material is stamped Legendary; tallies are Animals, Birds and Legendary. No
 material a vendor wants comes from more than one animal, so an animal is never

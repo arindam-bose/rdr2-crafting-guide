@@ -1238,6 +1238,12 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 .done-animals li.held { border-left-style: dashed; }
 .done-animals .stars { margin-left: 4px; width: 1.2em; height: 1em; vertical-align: -.15em; }
 .done-group .list-label { margin: 4px 0 6px; }
+/* The key: the two kinds of tag as samples, quieter than the real ones. */
+.done-key li {
+  font-size: .74rem;
+  color: var(--ink-dim);
+  background: transparent;
+}
 
 .demand {
   display: grid;
