@@ -119,41 +119,69 @@ export function mount(root) {
 
 // The animals table's types, as the tally names them.  Fish feed no
 // vendor recipe, so they never show; listed anyway, in case one does.
+// Legendaries are a tally of their own, whatever their type.
 const ANIMAL_KINDS = [['animal', 'Animals'], ['bird', 'Birds'], ['fish', 'Fish']];
 
 /**
  * The animals you are done hunting: every Pearson, Trapper and Fence
- * recipe made from them crafted.  A tally for each kind, then the
- * names of the ones done, or what "done" means while there are none.
+ * recipe made from them crafted, or covered by what you already hold
+ * at its vendor.  A legendary is its own hunt, so it is counted and
+ * listed apart from the plain animal.  A tally for each kind, then the
+ * names of the ones done, or "None yet."
  */
 function animalsPanel(animals) {
-  const done = animals.filter((a) => a.done);
-  const tallies = ANIMAL_KINDS.map(([type, label]) => {
-    const kind = animals.filter((a) => a.type === type);
-    return kind.length
-      ? progressRow(label, kind.filter((a) => a.done).length, kind.length)
-      : '';
-  }).join('');
+  const plain = animals.filter((a) => !a.legendary);
+  const legendary = animals.filter((a) => a.legendary);
+  const tally = (label, group) => progressRow(label,
+    group.filter((a) => a.done).length, group.length,
+    { aria: `${group.filter((a) => a.done).length} of ${group.length} ${label.toLowerCase()} done` });
+
+  const tallies = [
+    ...ANIMAL_KINDS.map(([type, label]) => {
+      const kind = plain.filter((a) => a.type === type);
+      return kind.length ? tally(label, kind) : '';
+    }),
+    legendary.length ? tally('Legendary', legendary) : '',
+  ].join('');
 
   return `
     <section class="panel panel-wide">
       <h3>Animals done</h3>
       <p class="note">An animal is done once every Pearson, Trapper and Fence
-        recipe made from it is crafted - nothing left to hunt it for.</p>
+        recipe made from it is crafted, or you already hold what is left at
+        that vendor - nothing more to hunt it for. A tag with a dashed edge
+        is done on what you hold, with crafting still to do.</p>
       <div class="stat-grid">${tallies}</div>
-      ${done.length
-        ? `<ul class="done-animals">${done.map((a) => `
-            <li title="${esc(plural(a.recipes, 'recipe'))} crafted">${esc(a.name)}</li>`).join('')}
-          </ul>`
-        : '<p class="note">None yet.</p>'}
+      ${doneList('Animals and birds', plain, '')}
+      ${doneList('Legendary animals', legendary, 'Legendary ')}
     </section>`;
 }
 
+/** One caption's worth of done animals, as tags. */
+function doneList(caption, group, prefix) {
+  const done = group.filter((a) => a.done);
+  const tags = done.map((a) => {
+    const crafted = a.made === a.recipes;
+    const title = crafted
+      ? `All ${plural(a.recipes, 'recipe')} crafted`
+      : `${a.made} of ${plural(a.recipes, 'recipe')} crafted; you hold what the rest need`;
+    const stars = prefix ? '<span class="stars stars-legendary" aria-hidden="true"></span>' : '';
+    return `<li class="${crafted ? '' : 'held'}" title="${esc(title)}"
+      >${esc(prefix + a.name)}${stars}<span class="sr-only"> - ${esc(title)}</span></li>`;
+  }).join('');
+
+  return `
+    <div class="done-group">
+      <p class="list-label">${esc(caption)}</p>
+      ${tags ? `<ul class="done-animals">${tags}</ul>` : '<p class="note">None yet.</p>'}
+    </div>`;
+}
+
 /** A made/total tally, with its bar -- `mark` the vendor's icon, where there is one. */
-function progressRow(label, made, total, { colour = '', mark = '' } = {}) {
+function progressRow(label, made, total, { colour = '', mark = '', aria = '' } = {}) {
   return tallyRow({
     label, mark, colour, count: made, total, countClass: made ? 'have' : '',
-    aria: `${made} of ${total} crafted for ${label}`,
+    aria: aria || `${made} of ${total} crafted for ${label}`,
     pct: total ? Math.round((made / total) * 100) : 0,
   });
 }

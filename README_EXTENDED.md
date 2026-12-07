@@ -794,10 +794,16 @@ held, recipes crafted against the 165 that can be, money
 spent crafting, and how many of the sixteen wearable outfits are complete —
 every piece in a set crafted, not just started. Below that, two breakdowns
 with a bar each, by vendor and by category, and **Animals done**: the animals
-and birds whose every Pearson, Trapper and Fence recipe is crafted, a tally for
-each kind and their names below it. No material a vendor wants comes from more
-than one animal, so an animal is never held up by a recipe another could have
-supplied; fish feed no vendor recipe, so none appear. All of it, the outfit count
+and birds with nothing left to hunt them for. One is done once every Pearson,
+Trapper and Fence recipe made from it is either crafted or covered by what is
+already held where its vendor draws from (the Fence on the Satchel), pooled per
+material and place so two recipes cannot both count one pelt. A tag done on
+stock rather than crafting has a dashed edge. A legendary is its own hunt, so
+the Legendary Wolf is counted and listed apart from the wolf, by whether the
+material is stamped Legendary; tallies are Animals, Birds and Legendary. No
+material a vendor wants comes from more than one animal, so an animal is never
+held up by a recipe another could have supplied; fish feed no vendor recipe,
+so none appear. All of it, the outfit count
 included, only ever counts the one-time vendor recipes: a campfire recipe has
 no crafted/not-crafted state to tally (see Two layers, above), so it sits
 outside every number on this page. Categories are stored singular (`Boot`,
