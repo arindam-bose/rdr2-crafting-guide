@@ -130,7 +130,16 @@ try {
     <a href="#/materials" data-route="materials"><span class="icon icon-materials" aria-hidden="true"></span>Materials</a>
     <a href="#/recipes"   data-route="recipes"><span class="icon icon-recipes" aria-hidden="true"></span>Recipes</a>
     <a href="#/inventory" data-route="inventory"><span class="icon icon-inventory" aria-hidden="true"></span>Inventory</a>
-    <a href="#/settings"  data-route="settings"><span class="icon icon-settings" aria-hidden="true"></span>Settings</a>
+    <!-- More: Stats and Settings, as a menu.  A plain <details>, so it
+         opens and shuts with no script at all -- the static pages share
+         this markup -- and js/more-menu.js adds shutting it from outside. -->
+    <details class="tab-more">
+      <summary><span class="icon icon-more" aria-hidden="true"></span>More</summary>
+      <div class="more-menu">
+        <a href="#/stats"    data-route="stats"><span class="icon icon-stats" aria-hidden="true"></span>Stats</a>
+        <a href="#/settings" data-route="settings"><span class="icon icon-settings" aria-hidden="true"></span>Settings</a>
+      </div>
+    </details>
   </nav>
 </div>
 
@@ -201,6 +210,7 @@ try {
 <!-- sql.js ships as a classic script that defines window.initSqlJs -->
 <script src="js/version.js"></script>
 <script src="js/history-nav.js"></script>
+<script src="js/more-menu.js"></script>
 <script src="vendor/sql-wasm.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>

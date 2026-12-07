@@ -1,0 +1,31 @@
+// ============================================================
+// The More menu on the tab bar: Stats and Settings.
+//
+// It is a <details>, which opens and shuts by itself; this only
+// adds what a menu is expected to do besides -- shut when you tap
+// somewhere else, press Esc, or pick one of its pages.  A classic
+// script, so the static material and recipe pages can load it too,
+// without the app behind them.
+// ============================================================
+
+(function () {
+  const more = document.querySelector('.tabs .tab-more');
+  if (!more) return;
+
+  const shut = () => { more.open = false; };
+
+  document.addEventListener('click', (event) => {
+    if (!more.open) return;
+    // A page picked from the menu, or a tap anywhere outside it.
+    if (!more.contains(event.target) || event.target.closest('.more-menu a')) shut();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !more.open) return;
+    shut();
+    more.querySelector('summary').focus();
+  });
+
+  // Back and Forward change the page without a click.
+  window.addEventListener('hashchange', shut);
+})();

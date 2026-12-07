@@ -19,8 +19,6 @@ import * as backup from '../backup.js';
 import * as importer from '../import.js';
 import * as install from '../install.js';
 import { toast, offerReload } from '../toast.js';
-import { ledgerDialog } from './ledger.js';
-import { statsDialog } from './stats.js';
 import { aboutDialog, howToDialog } from './guide.js';
 
 // What Share the guide hands on: the canonical address, and a line to
@@ -202,19 +200,6 @@ export function mount(root) {
       </section>
 
       <section class="panel">
-        <h3>Stats</h3>
-        <p class="note">
-          <strong>View your stats</strong> sums up your progress in
-          Personalize - recipes crafted, money spent, outfits completed -
-          and opens your ledger from there.<span id="s-stats-why"> Switch to
-          Personalize to use it.</span></p>
-        <div class="panel-actions">
-          <button type="button" class="ghost-btn" id="s-stats"
-                  aria-describedby="s-stats-why">View your stats</button>
-        </div>
-      </section>
-
-      <section class="panel">
         <h3>On your home screen</h3>
         <p class="note">Installed, it opens from its own icon in a window of
           its own, with or without a signal, with no address to type.</p>
@@ -278,10 +263,8 @@ export function mount(root) {
     </div>`;
 
   const $ = (sel) => root.querySelector(sel);
-  const ledger = ledgerDialog();
   const about = aboutDialog();
   const howTo = howToDialog();
-  const stats = statsDialog(ledger);
 
   // The About tile: the two pages of words, the release this is, and
   // the cookie choice.  Nothing here moves with the store, so it is not
@@ -412,15 +395,6 @@ export function mount(root) {
   // The masthead switch repaints itself off the same store change.
   $('#s-mode').addEventListener('click', () => store.setPersonal(!store.isPersonal()));
 
-  // Your stats count what you own, which General sets aside, so the
-  // button is off there until you switch back -- and the note above
-  // says so, in words, rather than leaving a faded button
-  // to explain itself.  aria-disabled rather than disabled, so the
-  // keyboard still reaches it and a screen reader reads why.
-  $('#s-stats').addEventListener('click', () => {
-    if (store.isPersonal()) stats.open();
-  });
-
   // A check asks the server for sw.js, and through it js/version.js:
   // a new release number is a new worker, which installs straight away
   // and says so when it is done (main.js offers the reload).  Each
@@ -513,13 +487,9 @@ export function mount(root) {
 
     $('#s-mode').textContent = store.isPersonal()
       ? 'Switch to General' : 'Switch to Personalize';
-    $('#s-stats').setAttribute('aria-disabled', String(!store.isPersonal()));
-    $('#s-stats-why').hidden = store.isPersonal();
 
     reportOffline();
     reportKept();
-    ledger.refresh();
-    stats.refresh();
   }
 
   async function reportOffline() {
@@ -554,8 +524,6 @@ export function mount(root) {
       navigator.serviceWorker?.removeEventListener('message', onWorker);
       unsubscribe();
       unsubscribeInstall();
-      ledger.destroy();
-      stats.destroy();
       about.destroy();
       howTo.destroy();
     },

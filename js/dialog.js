@@ -1,7 +1,7 @@
 // ============================================================
 // The detail dialog a card opens.
 //
-// Materials, Recipes, the ledger, Your stats, About and How to use all open
+// Materials, Recipes, the ledger, About and How to use all open
 // one, and the plumbing is the same: a native modal <dialog>, a close button,
 // Esc and a backdrop click to leave, and a body that repaints
 // when its view calls refresh() after the store changes.  What goes in the
@@ -29,8 +29,8 @@
 
 import * as nav from './nav.js';
 
-// Each dialog's title gets an id of its own: two can be open at once
-// -- the ledger over Your stats -- and a shared id would name both
+// Each dialog's title gets an id of its own: two can be open at once,
+// and a shared id would name both
 // after whichever came first in the page.
 let dialogs = 0;
 

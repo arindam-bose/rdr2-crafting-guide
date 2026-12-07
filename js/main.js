@@ -20,6 +20,7 @@ import * as materials from './views/materials.js';
 import * as inventory from './views/inventory.js';
 import * as recipes from './views/recipes.js';
 import * as settings from './views/settings.js';
+import * as stats from './views/stats.js';
 
 // Each route names itself: the tab label, and the heading under it.
 const ROUTES = {
@@ -29,6 +30,8 @@ const ROUTES = {
                view: () => recipes },
   inventory: { title: 'Inventory',
                view: () => inventory },
+  stats:     { title: 'Stats',
+               view: () => stats },
   settings:  { title: 'Settings',
                view: () => settings },
 };
@@ -195,6 +198,11 @@ function show({ name, id }) {
       if (tab.dataset.route === name) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
     }
+    // More is lit while one of the pages in its menu is showing, as a
+    // tab is for its own page -- the menu itself is shut by
+    // js/more-menu.js on the way here.
+    const more = tabs.querySelector('.tab-more');
+    more?.classList.toggle('here', Boolean(more.querySelector(`a[data-route="${name}"]`)));
 
     pageTitle.textContent = ROUTES[name].title;
     document.title = `${ROUTES[name].title} · RDR2 Crafting Guide`;

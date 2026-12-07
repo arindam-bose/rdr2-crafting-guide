@@ -110,9 +110,9 @@ const HOW_TO = `
       <p><strong>Back up</strong> at the top saves everything to one file.
         A dot appears on it when a backup is due, and turns red when it is
         overdue. To bring a file back, use <strong>Bring it back</strong> in
-        Settings, or the restore button on an empty Inventory page.</p>
-      <p><strong>View your stats</strong>, in Settings' Stats tile, shows
-        your progress in Personalize. In it,
+        Settings (under More), or the restore button on an empty Inventory page.</p>
+      <p><strong>Stats</strong>, under <strong>More</strong>, shows
+        your progress in Personalize. On it,
         <strong>Ledger entries</strong> opens the full history of everything
         you have logged.</p>
     </div>`)}`;

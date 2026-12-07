@@ -1,26 +1,26 @@
 // ============================================================
-// Your stats — the scoreboard, as a dialog opened from Settings.
+// Stats — your scoreboard, as a page of its own under More.
 //
-// Out of the Settings page and into a dialog of its own, opened
-// by View your stats in Settings' Stats tile (off in General,
-// which sets what you own aside): the page is for
-// controls, and two long tallies under them made it the tallest
-// thing there.
+// It was a dialog opened from a tile in Settings; now Settings is
+// only controls, and the tally has the room a page gives it.
 //
-// Read-only, and repainted on every store change while it is open,
-// so crafting with it up keeps the numbers true.  Its "Ledger
-// entries" count opens the ledger on top of it.
+// Your stats count what you own, which General sets aside, so in
+// General the page says what it would track and offers the switch --
+// no account, no sign-in, the same Personalize the masthead turns on.
+//
+// Read-only, and repainted on every store change, so a craft logged
+// in another tab keeps the numbers true.  Its "Ledger entries" count
+// opens the ledger over it.
 // ============================================================
 
 import * as store from '../store.js';
-import { detailHead, detailSection, facts, plural, icon, stationIcon,
-         stationColour, money, tallyRow } from '../render.js';
-import { detailDialog } from '../dialog.js';
+import { facts, plural, icon, stationIcon, stationColour, money, tallyRow } from '../render.js';
+import { ledgerDialog } from './ledger.js';
 
 // recipes.category is mostly stored singular -- "Hat", not "Hats" -- so
 // the Recipes page filter reads as one kind of thing; the things worn
 // as a pair (Boots, Chaps, Gloves) are the exception.  A tally here is
-// a count of several, so this dialog pluralises on the way out instead;
+// a count of several, so this page pluralises on the way out instead;
 // irregular ones (a word ending in a consonant then "y") are listed,
 // everything else just takes an "s".  A category already plural (Boots,
 // or a campfire one such as "Hunting Accessories") is left alone rather
@@ -37,49 +37,81 @@ function pluralCategory(category) {
   return [...words, plural].join(' ');
 }
 
-/**
- * The stats dialog.  Returns { open, refresh, destroy }, like the
- * ledger's; `ledger` is the ledger dialog its entry count opens.
- */
-export function statsDialog(ledger) {
-  const dialog = detailDialog({
-    render,
-    onClick(event) {
-      if (event.target.closest('[data-ledger]')) ledger.open();
-    },
-  });
+/** What General shows: what the page would track, and the switch. */
+function generalNote() {
+  return `
+    <section class="restore-offer personalize-offer">
+      <p class="note"><strong>Stats are for Personalize.</strong> General is
+        the plain reference, with nothing of yours in it. Turn on Personalize
+        and log what you have, and this page tracks your progress: recipes
+        crafted for each vendor and category, money spent crafting, outfits
+        completed, and every entry you have logged. No account or sign-in -
+        it all stays on this device.</p>
+      <div class="panel-actions">
+        <button type="button" class="more-btn" id="st-personalize">Turn on Personalize</button>
+      </div>
+    </section>`;
+}
 
-  function render() {
-    const s = store.stats();
+/** The scoreboard itself, in Settings' tiles. */
+function scoreboard() {
+  const s = store.stats();
 
-    return `
-      ${detailHead('Your data', 'Your stats')}
+  return `
+    <div class="settings stats">
+      <section class="panel">
+        <h3>Overall</h3>
+        <dl class="facts">${facts([
+          ['Ledger entries', s.entries, 'ledger'],
+          ['Materials held', s.materials
+            ? `${plural(s.materials, 'kind')} in ${plural(s.places, 'place')}`
+            : 'nothing yet'],
+          ['Recipes crafted', `${s.made}/${s.vendorRecipes}`],
+          ['Spent crafting', money(s.spentCents)],
+          ['Outfits completed', `${s.outfitsDone} of ${s.outfits}`],
+        ])}</dl>
+      </section>
 
-      <dl class="facts">${facts([
-        ['Ledger entries', s.entries, 'ledger'],
-        ['Materials held', s.materials
-          ? `${plural(s.materials, 'kind')} in ${plural(s.places, 'place')}`
-          : 'nothing yet'],
-        ['Recipes crafted', `${s.made}/${s.vendorRecipes}`],
-        ['Spent crafting', money(s.spentCents)],
-        ['Outfits completed', `${s.outfitsDone} of ${s.outfits}`],
-      ])}</dl>
+      <section class="panel">
+        <h3>By vendor</h3>
+        <div class="demands">${
+          s.byVendor.map((v) => progressRow(v.station, v.made, v.total,
+            { colour: stationColour(v.color), mark: icon(stationIcon(v.station_id)) })).join('')
+        }</div>
+      </section>
 
-      ${detailSection('By vendor', `<div class="demands">${
-        s.byVendor.map((v) => progressRow(v.station, v.made, v.total,
-          { colour: stationColour(v.color), mark: icon(stationIcon(v.station_id)) })).join('')
-      }</div>`)}
+      <section class="panel panel-wide">
+        <h3>By category</h3>
+        <div class="stat-grid">${
+          s.byCategory.map((c) =>
+            progressRow(pluralCategory(c.category), c.made, c.total)).join('')
+        }</div>
+      </section>
+    </div>`;
+}
 
-      ${detailSection('By category', `<div class="stat-grid">${
-        s.byCategory.map((c) =>
-          progressRow(pluralCategory(c.category), c.made, c.total)).join('')
-      }</div>`)}`;
+export function mount(root) {
+  const ledger = ledgerDialog();
+
+  function update() {
+    root.innerHTML = store.isPersonal() ? scoreboard() : generalNote();
+    ledger.refresh();
   }
 
+  // One listener on the root, which outlives every repaint.
+  function onClick(event) {
+    if (event.target.closest('[data-ledger]')) ledger.open();
+    else if (event.target.closest('#st-personalize')) store.setPersonal(true);
+  }
+  root.addEventListener('click', onClick);
+
+  update();
   return {
-    open: () => dialog.open('stats'),
-    refresh: dialog.refresh,
-    destroy: dialog.destroy,
+    update,
+    destroy() {
+      root.removeEventListener('click', onClick);
+      ledger.destroy();
+    },
   };
 }
 
