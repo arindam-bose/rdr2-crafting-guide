@@ -6,7 +6,7 @@ What to craft in Red Dead Redemption 2, what it needs, and what you already have
 
 **Open it: <https://arindambose.com/rdr2-crafting-guide/>**
 
-Current version: 3.0.9
+Current version: 3.0.10
 
 ![A pixel-art cowboy by a campfire at dusk](images/pixel-cowboy-campfire-at-dusk-960.jpg)
 
@@ -34,7 +34,8 @@ now and what you are still short of.
   of the way.
 - **Works offline** once it has loaded, and installs to your home screen.
 - **Your stats**: in Personalize, **More → Stats** tracks your progress -
-  recipes crafted by vendor and category, money spent, outfits completed.
+  recipes crafted by vendor and category, money spent, outfits completed,
+  and the animals you are done hunting.
 - **Two looks**: parchment or leather, set in **More → Settings**.
 
 ### Your data stays with you

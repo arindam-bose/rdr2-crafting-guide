@@ -14,7 +14,7 @@
 // ============================================================
 
 import * as store from '../store.js';
-import { facts, plural, icon, stationIcon, stationColour, money, tallyRow } from '../render.js';
+import { esc, facts, plural, icon, stationIcon, stationColour, money, tallyRow } from '../render.js';
 import { ledgerDialog } from './ledger.js';
 
 // recipes.category is mostly stored singular -- "Hat", not "Hats" -- so
@@ -80,6 +80,8 @@ function scoreboard() {
         }</div>
       </section>
 
+      ${animalsPanel(s.animals)}
+
       <section class="panel panel-wide">
         <h3>By category</h3>
         <div class="stat-grid">${
@@ -113,6 +115,38 @@ export function mount(root) {
       ledger.destroy();
     },
   };
+}
+
+// The animals table's types, as the tally names them.  Fish feed no
+// vendor recipe, so they never show; listed anyway, in case one does.
+const ANIMAL_KINDS = [['animal', 'Animals'], ['bird', 'Birds'], ['fish', 'Fish']];
+
+/**
+ * The animals you are done hunting: every Pearson, Trapper and Fence
+ * recipe made from them crafted.  A tally for each kind, then the
+ * names of the ones done, or what "done" means while there are none.
+ */
+function animalsPanel(animals) {
+  const done = animals.filter((a) => a.done);
+  const tallies = ANIMAL_KINDS.map(([type, label]) => {
+    const kind = animals.filter((a) => a.type === type);
+    return kind.length
+      ? progressRow(label, kind.filter((a) => a.done).length, kind.length)
+      : '';
+  }).join('');
+
+  return `
+    <section class="panel panel-wide">
+      <h3>Animals done</h3>
+      <p class="note">An animal is done once every Pearson, Trapper and Fence
+        recipe made from it is crafted - nothing left to hunt it for.</p>
+      <div class="stat-grid">${tallies}</div>
+      ${done.length
+        ? `<ul class="done-animals">${done.map((a) => `
+            <li title="${esc(plural(a.recipes, 'recipe'))} crafted">${esc(a.name)}</li>`).join('')}
+          </ul>`
+        : '<p class="note">None yet.</p>'}
+    </section>`;
 }
 
 /** A made/total tally, with its bar -- `mark` the vendor's icon, where there is one. */

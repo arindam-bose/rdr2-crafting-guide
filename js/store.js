@@ -492,6 +492,24 @@ export function stats() {
       WHERE      r.repeatable = 0
       GROUP BY   st.id
       ORDER BY   made DESC`),
+    // Every animal some vendor recipe needs, and whether it is done: each
+    // Pearson, Trapper and Fence recipe made from any of its materials
+    // crafted, so there is nothing left to hunt it for.  No material a
+    // vendor wants comes from more than one animal, so none is counted
+    // against an animal it could equally have come from another.
+    animals: db.all(`
+      SELECT     a.id                                              AS id,
+                 a.name                                            AS name,
+                 a.type                                            AS type,
+                 COUNT(DISTINCT r.id)                              AS recipes,
+                 MIN(COALESCE(t.state, 'wanted') = 'done')         AS done
+      FROM       animals a
+      JOIN       ingredient_animals ia ON ia.animal_id = a.id
+      JOIN       recipe_ingredients ri ON ri.ingredient_id = ia.ingredient_id
+      JOIN       recipes r ON r.id = ri.recipe_id AND r.repeatable = 0
+      LEFT JOIN  targets t ON t.recipe_id = r.id
+      GROUP BY   a.id
+      ORDER BY   a.name`),
   };
 }
 

@@ -793,7 +793,11 @@ the masthead's. It shows materials
 held, recipes crafted against the 165 that can be, money
 spent crafting, and how many of the sixteen wearable outfits are complete —
 every piece in a set crafted, not just started. Below that, two breakdowns
-with a bar each, by vendor and by category. All of it, the outfit count
+with a bar each, by vendor and by category, and **Animals done**: the animals
+and birds whose every Pearson, Trapper and Fence recipe is crafted, a tally for
+each kind and their names below it. No material a vendor wants comes from more
+than one animal, so an animal is never held up by a recipe another could have
+supplied; fish feed no vendor recipe, so none appear. All of it, the outfit count
 included, only ever counts the one-time vendor recipes: a campfire recipe has
 no crafted/not-crafted state to tally (see Two layers, above), so it sits
 outside every number on this page. Categories are stored singular (`Boot`,

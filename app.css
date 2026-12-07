@@ -1216,6 +1216,25 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
   gap: 6px 16px;
 }
 
+/* Stats' Animals done: the names, as small tags that wrap. */
+.done-animals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.done-animals li {
+  padding: 3px 10px;
+  font-size: .82rem;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ok);
+  border-radius: var(--radius-sm);
+}
+
 .demand {
   display: grid;
   grid-template-columns: auto 1fr auto;
