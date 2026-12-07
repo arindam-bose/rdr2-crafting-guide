@@ -1216,34 +1216,8 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
   gap: 6px 16px;
 }
 
-/* Stats' Animals done: the names, as small tags that wrap, under a caption each for the plain and the legendary. */
-.done-animals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.done-animals li {
-  padding: 3px 10px;
-  font-size: .82rem;
-  color: var(--ink);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--ok);
-  border-radius: var(--radius-sm);
-}
-/* Done on what is held: crafting still to do, so the edge is dashed. */
-.done-animals li.held { border-left-style: dashed; }
-.done-animals .stars { margin-left: 4px; width: 1.2em; height: 1em; vertical-align: -.15em; }
+/* Stats' Animals done: a caption over each list of rows. */
 .done-group .list-label { margin: 4px 0 6px; }
-/* The key: the two kinds of tag as samples, quieter than the real ones. */
-.done-key li {
-  font-size: .74rem;
-  color: var(--ink-dim);
-  background: transparent;
-}
 
 .demand {
   display: grid;
