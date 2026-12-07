@@ -149,8 +149,8 @@ function animalsPanel(animals) {
       <h3>Animals done</h3>
       <p class="note">An animal is done once every Pearson, Trapper and Fence
         recipe made from it is crafted, or you already hold what is left at
-        that vendor - nothing more to hunt it for. A solid edge: all
-        crafted. A dashed edge: you hold what is left, still to craft.</p>
+        that vendor - nothing more to hunt it for. A green edge: all
+        crafted. A plain edge: you hold what is left, still to craft.</p>
       <div class="stat-grid">${tallies}</div>
       ${doneList('Animals and birds', plain)}
       ${doneList('Legendary animals', legendary)}
@@ -159,8 +159,8 @@ function animalsPanel(animals) {
 
 /**
  * One caption's worth of done animals: just the names, in By
- * category's grid, each edged on the left -- solid when every recipe
- * is crafted, dashed when it is done on what you hold, with crafting
+ * category's grid, each edged on the left -- green when every recipe
+ * is crafted, plain when it is done on what you hold, with crafting
  * still to do.  The caption says Legendary, so the rows need not.
  */
 function doneList(caption, group) {

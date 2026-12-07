@@ -1217,7 +1217,8 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 }
 
 /* Stats' Animals done: a caption over each list of names, each edged
-   like a tally row -- solid when crafted, dashed when only held. */
+   like a tally row -- green when crafted, the plain edge By category's
+   rows wear when only held. */
 .done-group .list-label { margin: 4px 0 6px; }
 .done-row {
   padding-left: 9px;
@@ -1225,7 +1226,7 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
   font-size: .85rem;
   line-height: 1.6;
 }
-.done-row.held { border-left-style: dashed; }
+.done-row.held { border-left-color: var(--line); }
 
 .demand {
   display: grid;
