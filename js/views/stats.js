@@ -162,7 +162,8 @@ function animalsPanel(animals) {
         crafted. A plain edge: you hold what is left, still to craft.</p>
       <div class="stat-grid">${tallies}</div>
       ${doneList('Animals and birds', plain)}
-      ${doneList('Legendary animals', legendary)}
+      ${doneList('Legendary animals', legendary,
+        '<span class="stars stars-legendary" aria-hidden="true"></span>')}
     </section>`;
 }
 
@@ -170,9 +171,10 @@ function animalsPanel(animals) {
  * One caption's worth of done animals: just the names, in By
  * category's grid, each edged on the left -- green when every recipe
  * is crafted, plain when it is done on what you hold, with crafting
- * still to do.  The caption says Legendary, so the rows need not.
+ * still to do.  The caption says Legendary, so the rows need not;
+ * `mark` follows it -- the gold stars, for the legendaries.
  */
-function doneList(caption, group) {
+function doneList(caption, group, mark = '') {
   const rows = group.filter((a) => a.done).map((a) => {
     const crafted = a.made === a.recipes;
     return `<div class="done-row${crafted ? '' : ' held'}">${esc(a.name)}<span
@@ -181,7 +183,7 @@ function doneList(caption, group) {
 
   return `
     <div class="stat-group">
-      <p class="list-label">${esc(caption)}</p>
+      <p class="list-label">${esc(caption)}${mark}</p>
       ${rows ? `<div class="stat-grid">${rows}</div>` : '<p class="note">None yet.</p>'}
     </div>`;
 }
