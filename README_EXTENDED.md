@@ -788,7 +788,7 @@ shuts it on a tap outside, Esc, or a page picked. The tab is lit while either
 of its pages is showing.
 
 **Stats** is a scoreboard over the same ledger and targets, a page of its own
-(`#/stats`), shown only in Personalize: in General it says what it would track
+(`#/stats`), shown only in Personalize: in General it says, in a line, to turn Personalize on to see them
 and offers **Turn on Personalize** -- no account or sign-in, the same switch as
 the masthead's. It shows materials
 held, recipes crafted against the 165 that can be, money

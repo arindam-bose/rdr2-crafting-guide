@@ -5,7 +5,7 @@
 // only controls, and the tally has the room a page gives it.
 //
 // Your stats count what you own, which General sets aside, so in
-// General the page says what it would track and offers the switch --
+// General the page offers the switch in a line --
 // no account, no sign-in, the same Personalize the masthead turns on.
 //
 // Read-only, and repainted on every store change, so a craft logged
@@ -41,16 +41,12 @@ function pluralCategory(category) {
   return [...words, plural].join(' ');
 }
 
-/** What General shows: what the page would track, and the switch. */
+/** What General shows: the switch, in a line. */
 function generalNote() {
   return `
     <section class="restore-offer personalize-offer">
-      <p class="note"><strong>Stats are for Personalize.</strong> General is
-        the plain reference, with nothing of yours in it. Turn on Personalize
-        and log what you have, and this page tracks your progress: recipes
-        crafted for each vendor and category, money spent crafting, outfits
-        completed, and every entry you have logged. No account or sign-in -
-        it all stays on this device.</p>
+      <p class="note"><strong>Turn on Personalize to see your stats.</strong>
+        No sign-in needed.</p>
       <div class="panel-actions">
         <button type="button" class="more-btn" id="st-personalize">Turn on Personalize</button>
       </div>
