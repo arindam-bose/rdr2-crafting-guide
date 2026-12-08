@@ -1221,6 +1221,15 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
    with two categories lines up under one with ten rather than
    stretching across the row. */
 .stat-group .stat-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+/* By category's vendor rows: the vendor's own tally heads its group, a
+   column wide like the rows below it, set in the caption's face. */
+.stat-group .stat-vendor { margin-bottom: 8px; }
+.stat-vendor .demand { font-size: .9rem; }
+.stat-vendor .demand .station {
+  font-family: var(--font-heading);
+  letter-spacing: .09em;
+  color: var(--ink-label);
+}
 /* Animals done's names, edged like a tally row: green when crafted,
    the plain edge By category's rows wear when only held. */
 .done-row {

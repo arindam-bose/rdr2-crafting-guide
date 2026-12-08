@@ -30,7 +30,9 @@ const CATEGORY_PLURAL = {
 };
 
 // By category's vendors, in the order the game's camp leads you to them;
-// any other vendor the data grows is listed after them.
+// any other vendor the data grows is listed after them.  Each heads its
+// group with its own tally -- the vendor's total, in its colour -- so
+// the page needs no By vendor tile of its own.
 const VENDOR_ORDER = ['station-pearson', 'station-trapper', 'station-fence'];
 
 function pluralCategory(category) {
@@ -72,24 +74,18 @@ function scoreboard() {
         ])}</dl>
       </section>
 
-      <section class="panel">
-        <h3>By vendor</h3>
-        <div class="demands">${
-          s.byVendor.map((v) => progressRow(v.station, v.made, v.total,
-            { colour: stationColour(v.color), mark: icon(stationIcon(v.station_id)) })).join('')
-        }</div>
-      </section>
-
       ${animalsPanel(store.animalsDone())}
 
       <section class="panel panel-wide">
         <h3>By category</h3>
         ${[...new Set([...VENDOR_ORDER, ...s.byCategory.map((c) => c.station_id)])].map((id) => {
           const rows = s.byCategory.filter((c) => c.station_id === id);
-          if (!rows.length) return '';
+          const v = s.byVendor.find((x) => x.station_id === id);
+          if (!rows.length || !v) return '';
           return `
             <div class="stat-group">
-              <p class="list-label">${icon(stationIcon(id))}${esc(rows[0].station)}</p>
+              <div class="stat-grid stat-vendor">${progressRow(v.station, v.made, v.total,
+                { colour: stationColour(v.color), mark: icon(stationIcon(id)) })}</div>
               <div class="stat-grid">${rows.map((c) =>
                 progressRow(pluralCategory(c.category), c.made, c.total)).join('')}</div>
             </div>`;
