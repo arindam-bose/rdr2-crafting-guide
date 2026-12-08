@@ -272,16 +272,23 @@ body > main { flex: 1 0 auto; }
 
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 
+/* The game's line runs on over the release: it takes no width of its
+   own (width: 0, spilling out to the right), so "Crafting Guide" alone
+   sets the name's width and the release follows it, not the longer
+   line above.  Where there is no release beside the name -- not yet
+   written, or stepped aside on the narrowest phone (below) -- the line
+   takes its width back, so it never spills over what comes next. */
 .brand-game {
+  width: 0;
   font-size: .62rem;
   line-height: 1.25;
   letter-spacing: .16em;
   color: var(--accent-text);
   white-space: nowrap;
 }
+:is(.topbar h1, .topbar .brand-line):has(.brand-version:empty) .brand-game { width: auto; }
 
-/* Sized so its letters span exactly as wide as the line above:
-   the two lines read as one block, squared off at both ends. */
+/* What this is, under the game's name, with the release after it. */
 .brand-app {
   font-size: 1.225rem;
   line-height: 1.05;
@@ -314,9 +321,8 @@ body > main { flex: 1 0 auto; }
 
 /* The narrowest phones are a few pixels short of the whole name at
    full size, with Back up and the switch beside it.  Both lines keep
-   to one line each (nowrap, above) and shrink together instead, so
-   the block stays squared off, and the logo and gap give a little
-   too.  Below that, "II" would drop to a line of its own and "Crafting
+   to one line each (nowrap, above) and shrink together instead, and
+   the logo and gap give a little too.  Below that, "II" would drop to a line of its own and "Crafting
    Guide" run under the version. */
 @media (max-width: 349px) {
   .topbar h1, .topbar .brand-line, .topbar .brand { gap: 8px; }
@@ -328,7 +334,7 @@ body > main { flex: 1 0 auto; }
 /* With Import beside Back up (js/import.js) the top bar holds one more
    control, so on a phone the name takes that same smaller size while
    both show, and on the narrowest one step smaller again -- keeping
-   the two lines' proportion, so the block stays squared off. */
+   the two lines' proportion. */
 @media (max-width: 460px) {
   .topbar:has(.backup-pair > .backup-btn:not([hidden]) + .backup-btn:not([hidden])) :is(h1, .brand-line, .brand) { gap: 8px; }
   .topbar:has(.backup-pair > .backup-btn:not([hidden]) + .backup-btn:not([hidden])) .brand-mark { width: 30px; height: 30px; }
@@ -344,6 +350,7 @@ body > main { flex: 1 0 auto; }
      release beside the name -- it ran over "Guide" here before Import
      came -- so it steps aside; Settings' About tile still names it. */
   .topbar:has(#backup-btn:not([hidden])) .brand-version { display: none; }
+  .topbar:has(#backup-btn:not([hidden])) .brand-game { width: auto; }
 }
 
 /* The page's own name, under the menu. */
