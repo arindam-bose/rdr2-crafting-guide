@@ -2557,6 +2557,66 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
    written in sentence case, the way a dialog's are. */
 .panel .list-label { margin: 0 0 8px; text-transform: none; }
 
+/* A tile's header with a ? at its right (js/help.js). */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The ? and its tip, as the Money and Habit Trackers draw them: the tip
+   shows while the ? is hovered or focused, below it and right-aligned,
+   never wider than a phone leaves room for. */
+.help {
+  position: relative;
+  display: inline-flex;
+}
+button.help-btn {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--ink-faint);
+  background: none;
+  color: var(--ink-faint);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+button.help-btn:hover,
+button.help-btn:focus-visible {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+.help-tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  width: max-content;
+  box-sizing: border-box;
+  max-width: min(360px, calc(100vw - 64px));
+  padding: 8px 10px;
+  font-size: .82rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .12s, visibility .12s;
+}
+.help-btn:hover + .help-tip,
+.help-btn:focus + .help-tip {
+  visibility: visible;
+  opacity: 1;
+}
+
 /* A tile with more to it than a note and a button takes the whole row. */
 .panel-wide { grid-column: 1 / -1; }
 

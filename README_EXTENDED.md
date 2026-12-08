@@ -291,6 +291,8 @@ hand.
       views/toolbar.js    search, filters, chips, sort, the rules between
                           them and the pager, shared by Materials, Recipes
                           and Inventory
+      help.js             the round ? whose tip shows on hover, focus or
+                          tap, in place of a note left on the page
       toast.js            the undo toast, which follows an open dialog; its x
                           sits behind a rule, well clear of Undo
       theme.js            parchment or leather, remembered per device

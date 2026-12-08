@@ -16,6 +16,7 @@
 import * as store from '../store.js';
 import { esc, facts, plural, icon, stationIcon, stationColour, money, tallyRow } from '../render.js';
 import { ledgerDialog } from './ledger.js';
+import { helpTip } from '../help.js';
 
 // recipes.category is mostly stored singular -- "Hat", not "Hats" -- so
 // the Recipes page filter reads as one kind of thing; the things worn
@@ -161,11 +162,14 @@ function animalsPanel(animals) {
 
   return `
     <section class="panel panel-wide">
-      <h3>Animals done</h3>
-      <p class="note">An animal is done once every Pearson, Trapper and Fence
-        recipe made from it is crafted, or you already hold what is left at
-        that vendor - nothing more to hunt it for. A green edge: all
-        crafted. A plain edge: you hold what is left, still to craft.</p>
+      <div class="panel-head">
+        <h3>Animals done</h3>
+        ${helpTip({ id: 'st-animals-help', label: 'About Animals done', text:
+          'An animal is done once every Pearson, Trapper and Fence recipe made '
+          + 'from it is crafted, or you already hold what is left at that vendor '
+          + '- nothing more to hunt it for. A green edge: all crafted. A plain '
+          + 'edge: you hold what is left, still to craft.' })}
+      </div>
       <div class="stat-grid">${tallies}</div>
       ${doneList('Animals and birds', plain)}
       ${doneList('Legendary animals', legendary,
