@@ -1358,7 +1358,15 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
   align-items: center;
   gap: 8px;
 }
-.list-label.card-label::after {
+/* Animals done's captions -- Animals and birds, Legendary animals --
+   trail the same rule, keeping their own spacing in the tile. */
+.list-label.ruled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.list-label.card-label::after,
+.list-label.ruled::after {
   content: '';
   flex: 1;
   height: 1px;

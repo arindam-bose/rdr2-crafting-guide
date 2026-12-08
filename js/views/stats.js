@@ -187,7 +187,7 @@ function doneList(caption, group, mark = '') {
 
   return `
     <div class="stat-group">
-      <p class="list-label">${esc(caption)}${mark}</p>
+      <p class="list-label ruled">${esc(caption)}${mark}</p>
       ${rows ? `<div class="stat-grid">${rows}</div>` : '<p class="note">None yet.</p>'}
     </div>`;
 }
