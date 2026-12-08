@@ -31,8 +31,9 @@ const CATEGORY_PLURAL = {
 
 // By category's vendors, in the order the game's camp leads you to them;
 // any other vendor the data grows is listed after them.  Each heads its
-// group with its own tally -- the vendor's total, in its colour -- so
-// the page needs no By vendor tile of its own.
+// group with its own count -- the vendor's total, in its colour, with no
+// bar, so it reads as the group's caption -- and the page needs no By
+// vendor tile of its own.
 const VENDOR_ORDER = ['station-pearson', 'station-trapper', 'station-fence'];
 
 function pluralCategory(category) {
@@ -84,8 +85,9 @@ function scoreboard() {
           if (!rows.length || !v) return '';
           return `
             <div class="stat-group">
-              <div class="stat-grid stat-vendor">${progressRow(v.station, v.made, v.total,
-                { colour: stationColour(v.color), mark: icon(stationIcon(id)) })}</div>
+              <p class="demand stat-vendor ${stationColour(v.color)}"
+                ><span class="station">${icon(stationIcon(id))}${esc(v.station)}:</span
+                ><span class="qty"><span class="${v.made ? 'have' : ''}">${v.made}</span>/${v.total}</span></p>
               <div class="stat-grid">${rows.map((c) =>
                 progressRow(pluralCategory(c.category), c.made, c.total)).join('')}</div>
             </div>`;

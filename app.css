@@ -1221,27 +1221,21 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
    with two categories lines up under one with ten rather than
    stretching across the row. */
 .stat-group .stat-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-/* By category's vendor rows: the vendor's own tally heads its group, a
-   column wide like the rows below it, its name set as the tile's own
-   header is -- the same face and size, never bigger than it. */
-.stat-group .stat-vendor { margin-bottom: 8px; }
-/* ...and trails a rule across the columns left of its row, as Animals
-   done's captions do.  Where the grid is down to one column there is
-   nothing left of the row to fill, and a rule in a column of its own
-   would push the page sideways, so it goes; the group is the container
-   so the grid's width, not the window's, decides. */
-.stat-group { container-type: inline-size; }
-.stat-vendor::after {
+/* By category's vendor rows: the vendor's own count heads its group,
+   edged in its colour, its name set as the tile's own header is -- the
+   same face and size, never bigger than it.  No bar: it is the group's
+   caption, so a rule trails it, as Animals done's captions do. */
+.demand.stat-vendor {
+  display: flex;
+  margin: 0 0 8px;
+}
+.demand.stat-vendor::after {
   content: '';
-  grid-column: 2 / -1;
-  align-self: center;
+  flex: 1;
   height: 1px;
   background: var(--line);
 }
-@container (max-width: 455px) {
-  .stat-vendor::after { display: none; }
-}
-.stat-vendor .demand .station {
+.stat-vendor .station {
   font-family: var(--font-heading);
   font-size: .78rem;
   letter-spacing: .09em;
