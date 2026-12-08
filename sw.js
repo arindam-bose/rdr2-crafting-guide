@@ -92,6 +92,7 @@ const SHELL = [
   'js/history-nav.js',
   'js/more-menu.js',
   'js/toast.js',
+  'js/help.js',
   'js/theme.js',
   'js/prefs.js',
   'js/views/materials.js',

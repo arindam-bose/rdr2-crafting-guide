@@ -16,6 +16,7 @@
 import * as store from '../store.js';
 import { esc, facts, plural, icon, stationIcon, stationColour, money, tallyRow } from '../render.js';
 import { ledgerDialog } from './ledger.js';
+import { helpTip } from '../help.js';
 
 // recipes.category is mostly stored singular -- "Hat", not "Hats" -- so
 // the Recipes page filter reads as one kind of thing; the things worn
@@ -30,7 +31,10 @@ const CATEGORY_PLURAL = {
 };
 
 // By category's vendors, in the order the game's camp leads you to them;
-// any other vendor the data grows is listed after them.
+// any other vendor the data grows is listed after them.  Each heads its
+// group with its own count -- the vendor's total, in its colour, with no
+// bar, so it reads as the group's caption -- and the page needs no By
+// vendor tile of its own.
 const VENDOR_ORDER = ['station-pearson', 'station-trapper', 'station-fence'];
 
 function pluralCategory(category) {
@@ -59,7 +63,7 @@ function scoreboard() {
 
   return `
     <div class="settings stats">
-      <section class="panel">
+      <section class="panel panel-wide">
         <h3>Overall</h3>
         <dl class="facts">${facts([
           ['Ledger entries', s.entries, 'ledger'],
@@ -72,24 +76,19 @@ function scoreboard() {
         ])}</dl>
       </section>
 
-      <section class="panel">
-        <h3>By vendor</h3>
-        <div class="demands">${
-          s.byVendor.map((v) => progressRow(v.station, v.made, v.total,
-            { colour: stationColour(v.color), mark: icon(stationIcon(v.station_id)) })).join('')
-        }</div>
-      </section>
-
       ${animalsPanel(store.animalsDone())}
 
       <section class="panel panel-wide">
         <h3>By category</h3>
         ${[...new Set([...VENDOR_ORDER, ...s.byCategory.map((c) => c.station_id)])].map((id) => {
           const rows = s.byCategory.filter((c) => c.station_id === id);
-          if (!rows.length) return '';
+          const v = s.byVendor.find((x) => x.station_id === id);
+          if (!rows.length || !v) return '';
           return `
             <div class="stat-group">
-              <p class="list-label">${icon(stationIcon(id))}${esc(rows[0].station)}</p>
+              <p class="demand stat-vendor ${stationColour(v.color)}"
+                ><span class="station">${icon(stationIcon(id))}${esc(v.station)}:</span
+                ><span class="qty"><span class="${v.made ? 'have' : ''}">${v.made}</span>/${v.total}</span></p>
               <div class="stat-grid">${rows.map((c) =>
                 progressRow(pluralCategory(c.category), c.made, c.total)).join('')}</div>
             </div>`;
@@ -163,11 +162,14 @@ function animalsPanel(animals) {
 
   return `
     <section class="panel panel-wide">
-      <h3>Animals done</h3>
-      <p class="note">An animal is done once every Pearson, Trapper and Fence
-        recipe made from it is crafted, or you already hold what is left at
-        that vendor - nothing more to hunt it for. A green edge: all
-        crafted. A plain edge: you hold what is left, still to craft.</p>
+      <div class="panel-head">
+        <h3>Animals done</h3>
+        ${helpTip({ id: 'st-animals-help', label: 'About Animals done', text:
+          'An animal is done once every Pearson, Trapper and Fence recipe made '
+          + 'from it is crafted, or you already hold what is left at that vendor '
+          + '- nothing more to hunt it for. A green edge: all crafted. A plain '
+          + 'edge: you hold what is left, still to craft.' })}
+      </div>
       <div class="stat-grid">${tallies}</div>
       ${doneList('Animals and birds', plain)}
       ${doneList('Legendary animals', legendary,
@@ -191,19 +193,17 @@ function doneList(caption, group, mark = '') {
 
   return `
     <div class="stat-group">
-      <p class="list-label">${esc(caption)}${mark}</p>
+      <p class="list-label ruled">${esc(caption)}${mark}</p>
       ${rows ? `<div class="stat-grid">${rows}</div>` : '<p class="note">None yet.</p>'}
     </div>`;
 }
 
-/** A made/total tally, with its bar -- `mark` the vendor's icon, where there is one, and
- *  the left edge green once every one is made. */
-function progressRow(label, made, total, { colour = '', mark = '', aria = '' } = {}) {
-  // A row in the vendor's colour keeps it; any other is plain until it
-  // is complete, then green, as a done animal's edge is.
-  const edge = colour || (total && made === total ? 'complete' : '');
+/** A made/total tally, with its bar -- the left edge plain until every
+ *  one is made, then green, as a done animal's edge is. */
+function progressRow(label, made, total, { aria = '' } = {}) {
   return tallyRow({
-    label, mark, colour: edge, count: made, total, countClass: made ? 'have' : '',
+    label, colour: total && made === total ? 'complete' : '',
+    count: made, total, countClass: made ? 'have' : '',
     aria: aria || `${made} of ${total} crafted for ${label}`,
     pct: total ? Math.round((made / total) * 100) : 0,
   });

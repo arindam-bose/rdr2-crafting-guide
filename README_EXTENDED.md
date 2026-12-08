@@ -291,6 +291,8 @@ hand.
       views/toolbar.js    search, filters, chips, sort, the rules between
                           them and the pager, shared by Materials, Recipes
                           and Inventory
+      help.js             the round ? whose tip shows on hover, focus or
+                          tap, in place of a note left on the page
       toast.js            the undo toast, which follows an open dialog; its x
                           sits behind a rule, well clear of Undo
       theme.js            parchment or leather, remembered per device
@@ -793,10 +795,10 @@ and offers **Turn on Personalize** -- no account or sign-in, the same switch as
 the masthead's. It shows materials
 held, recipes crafted against the 165 that can be, money
 spent crafting, and how many of the sixteen wearable outfits are complete —
-every piece in a set crafted, not just started. Below that, two breakdowns
-with a bar each, by vendor and by category -- the categories grouped under
-the vendor who sells them, Pearson, Trapper, then Fence, since each category
-belongs to just one -- and **Animals done**: the animals
+every piece in a set crafted, not just started. Below that, **By category**,
+with a bar each -- the categories grouped under the vendor who sells them,
+Pearson, Trapper, then Fence, since each category belongs to just one, each
+group headed by its vendor's own count, without a bar, trailed by a rule -- and **Animals done**: the animals
 and birds with nothing left to hunt them for. One is done once every Pearson,
 Trapper and Fence recipe made from it is either crafted or covered by what is
 already held where its vendor draws from (the Fence on the Satchel), pooled per
@@ -804,7 +806,7 @@ material and place so two recipes cannot both count one pelt. Each done animal i
 category's grid, edged on the left: green when every recipe is crafted, the
 plain edge By category's rows wear when it is done on stock, still to craft. The tallies follow the same rule: an
 Animals, Birds, Legendary or category row is edged plain until it is complete,
-then green; the vendor rows keep their vendor's colour. A legendary is its own hunt, so
+then green; the vendor rows heading By category keep their vendor's colour. A legendary is its own hunt, so
 the Legendary Wolf is counted and listed apart from the wolf (under a
 *Legendary animals* caption, so its name just says Wolf), by whether the
 material is stamped Legendary; tallies are Animals, Birds and Legendary. No

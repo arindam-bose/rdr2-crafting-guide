@@ -272,16 +272,23 @@ body > main { flex: 1 0 auto; }
 
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 
+/* The game's line runs on over the release: it takes no width of its
+   own (width: 0, spilling out to the right), so "Crafting Guide" alone
+   sets the name's width and the release follows it, not the longer
+   line above.  Where there is no release beside the name -- not yet
+   written, or stepped aside on the narrowest phone (below) -- the line
+   takes its width back, so it never spills over what comes next. */
 .brand-game {
+  width: 0;
   font-size: .62rem;
   line-height: 1.25;
   letter-spacing: .16em;
   color: var(--accent-text);
   white-space: nowrap;
 }
+:is(.topbar h1, .topbar .brand-line):has(.brand-version:empty) .brand-game { width: auto; }
 
-/* Sized so its letters span exactly as wide as the line above:
-   the two lines read as one block, squared off at both ends. */
+/* What this is, under the game's name, with the release after it. */
 .brand-app {
   font-size: 1.225rem;
   line-height: 1.05;
@@ -314,10 +321,8 @@ body > main { flex: 1 0 auto; }
 
 /* The narrowest phones are a few pixels short of the whole name at
    full size, with Back up and the switch beside it.  Both lines keep
-   to one line each (nowrap, above) and shrink together instead, so
-   the block stays squared off, and the logo and gap give a little
-   too.  Below that, "II" would drop to a line of its own and "Crafting
-   Guide" run under the version. */
+   to one line each (nowrap, above) and shrink together instead, and
+   the logo and gap give a little too. */
 @media (max-width: 349px) {
   .topbar h1, .topbar .brand-line, .topbar .brand { gap: 8px; }
   .brand-mark { width: 30px; height: 30px; }
@@ -328,7 +333,7 @@ body > main { flex: 1 0 auto; }
 /* With Import beside Back up (js/import.js) the top bar holds one more
    control, so on a phone the name takes that same smaller size while
    both show, and on the narrowest one step smaller again -- keeping
-   the two lines' proportion, so the block stays squared off. */
+   the two lines' proportion. */
 @media (max-width: 460px) {
   .topbar:has(.backup-pair > .backup-btn:not([hidden]) + .backup-btn:not([hidden])) :is(h1, .brand-line, .brand) { gap: 8px; }
   .topbar:has(.backup-pair > .backup-btn:not([hidden]) + .backup-btn:not([hidden])) .brand-mark { width: 30px; height: 30px; }
@@ -344,6 +349,7 @@ body > main { flex: 1 0 auto; }
      release beside the name -- it ran over "Guide" here before Import
      came -- so it steps aside; Settings' About tile still names it. */
   .topbar:has(#backup-btn:not([hidden])) .brand-version { display: none; }
+  .topbar:has(#backup-btn:not([hidden])) .brand-game { width: auto; }
 }
 
 /* The page's own name, under the menu. */
@@ -1221,6 +1227,20 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
    with two categories lines up under one with ten rather than
    stretching across the row. */
 .stat-group .stat-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+/* By category's vendor rows: the vendor's own count heads its group,
+   edged in its colour, its name set as the tile's own header is -- the
+   same face and size, never bigger than it.  No bar: it is the group's
+   caption, so a rule trails it, as Animals done's captions do. */
+.demand.stat-vendor {
+  display: flex;
+  margin: 0 0 8px;
+}
+.stat-vendor .station {
+  font-family: var(--font-heading);
+  font-size: .78rem;
+  letter-spacing: .09em;
+  color: var(--ink-label);
+}
 /* Animals done's names, edged like a tally row: green when crafted,
    the plain edge By category's rows wear when only held. */
 .done-row {
@@ -1344,11 +1364,19 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 .list-label.card-label {
   margin: 12px 0 -6px;
   text-transform: none;
+}
+/* Stats' captions trail the same rule, keeping their own spacing in
+   the tile: Animals done's (Animals and birds, Legendary animals) and
+   By category's vendor rows (.stat-vendor, above). */
+.list-label.card-label,
+.list-label.ruled {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.list-label.card-label::after {
+.list-label.card-label::after,
+.list-label.ruled::after,
+.demand.stat-vendor::after {
   content: '';
   flex: 1;
   height: 1px;
@@ -2419,9 +2447,11 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
 
 /* Tiles in a row share one height, as the Materials and Recipes cards
    do, rather than each stopping where its own text runs out. */
+/* A column never wider than the page: a phone under 352px has less
+   than 320px for it, and the tiles would run off the right edge. */
 .settings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -2526,6 +2556,66 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
 /* Settings' and Stats' captions, the tiles' own and the ones inside them, are
    written in sentence case, the way a dialog's are. */
 .panel .list-label { margin: 0 0 8px; text-transform: none; }
+
+/* A tile's header with a ? at its right (js/help.js). */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The ? and its tip, as the Money and Habit Trackers draw them: the tip
+   shows while the ? is hovered or focused, below it and right-aligned,
+   never wider than a phone leaves room for. */
+.help {
+  position: relative;
+  display: inline-flex;
+}
+button.help-btn {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--ink-faint);
+  background: none;
+  color: var(--ink-faint);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+button.help-btn:hover,
+button.help-btn:focus-visible {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+.help-tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  width: max-content;
+  box-sizing: border-box;
+  max-width: min(360px, calc(100vw - 64px));
+  padding: 8px 10px;
+  font-size: .82rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .12s, visibility .12s;
+}
+.help-btn:hover + .help-tip,
+.help-btn:focus + .help-tip {
+  visibility: visible;
+  opacity: 1;
+}
 
 /* A tile with more to it than a note and a button takes the whole row. */
 .panel-wide { grid-column: 1 / -1; }
@@ -2657,6 +2747,14 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+/* Stats' Overall takes the whole row, so its facts sit in columns, as
+   the tallies under it do, rather than one line each stretched across
+   the page with the value far from its name. */
+.stats .panel-wide .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 6px 32px;
 }
 /* A value that links out, dressed as the credits' links are. */
 .facts dd a {
