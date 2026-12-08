@@ -377,7 +377,7 @@ def page(*, root, path, title, description, crumbs, tab, body, csp, theme, wide=
       <a class="brand" href="{root}">
         <img class="brand-mark" src="{root}images/logo-128.png" alt="" width="34" height="34">
         <span class="brand-text">
-          <span class="brand-game">Red Dead Redemption II</span>
+          <span class="brand-game">Red Dead Redemption II (Story)</span>
           <span class="brand-app">Crafting Guide</span>
         </span>
       </a>
