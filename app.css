@@ -1222,11 +1222,12 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
    stretching across the row. */
 .stat-group .stat-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 /* By category's vendor rows: the vendor's own tally heads its group, a
-   column wide like the rows below it, set in the caption's face. */
+   column wide like the rows below it, its name set as the tile's own
+   header is -- the same face and size, never bigger than it. */
 .stat-group .stat-vendor { margin-bottom: 8px; }
-.stat-vendor .demand { font-size: .9rem; }
 .stat-vendor .demand .station {
   font-family: var(--font-heading);
+  font-size: .78rem;
   letter-spacing: .09em;
   color: var(--ink-label);
 }
