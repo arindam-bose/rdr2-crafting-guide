@@ -496,8 +496,7 @@ export function stats() {
       JOIN       stations st ON st.id = r.station_id
       LEFT JOIN  targets t ON t.recipe_id = r.id
       WHERE      r.repeatable = 0
-      GROUP BY   st.id
-      ORDER BY   made DESC`),
+      GROUP BY   st.id`),
   };
 }
 

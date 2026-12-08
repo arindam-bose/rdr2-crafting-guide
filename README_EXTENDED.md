@@ -796,7 +796,7 @@ spent crafting, and how many of the sixteen wearable outfits are complete —
 every piece in a set crafted, not just started. Below that, **By category**,
 with a bar each -- the categories grouped under the vendor who sells them,
 Pearson, Trapper, then Fence, since each category belongs to just one, each
-group headed by its vendor's own tally -- and **Animals done**: the animals
+group headed by its vendor's own count, without a bar, trailed by a rule -- and **Animals done**: the animals
 and birds with nothing left to hunt them for. One is done once every Pearson,
 Trapper and Fence recipe made from it is either crafted or covered by what is
 already held where its vendor draws from (the Fence on the Satchel), pooled per

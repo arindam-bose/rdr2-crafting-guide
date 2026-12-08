@@ -322,8 +322,7 @@ body > main { flex: 1 0 auto; }
 /* The narrowest phones are a few pixels short of the whole name at
    full size, with Back up and the switch beside it.  Both lines keep
    to one line each (nowrap, above) and shrink together instead, and
-   the logo and gap give a little too.  Below that, "II" would drop to a line of its own and "Crafting
-   Guide" run under the version. */
+   the logo and gap give a little too. */
 @media (max-width: 349px) {
   .topbar h1, .topbar .brand-line, .topbar .brand { gap: 8px; }
   .brand-mark { width: 30px; height: 30px; }
@@ -1236,12 +1235,6 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
   display: flex;
   margin: 0 0 8px;
 }
-.demand.stat-vendor::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
 .stat-vendor .station {
   font-family: var(--font-heading);
   font-size: .78rem;
@@ -1371,19 +1364,19 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 .list-label.card-label {
   margin: 12px 0 -6px;
   text-transform: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
-/* Animals done's captions -- Animals and birds, Legendary animals --
-   trail the same rule, keeping their own spacing in the tile. */
+/* Stats' captions trail the same rule, keeping their own spacing in
+   the tile: Animals done's (Animals and birds, Legendary animals) and
+   By category's vendor rows (.stat-vendor, above). */
+.list-label.card-label,
 .list-label.ruled {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .list-label.card-label::after,
-.list-label.ruled::after {
+.list-label.ruled::after,
+.demand.stat-vendor::after {
   content: '';
   flex: 1;
   height: 1px;
@@ -2454,9 +2447,11 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
 
 /* Tiles in a row share one height, as the Materials and Recipes cards
    do, rather than each stopping where its own text runs out. */
+/* A column never wider than the page: a phone under 352px has less
+   than 320px for it, and the tiles would run off the right edge. */
 .settings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -2698,7 +2693,7 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
    the page with the value far from its name. */
 .stats .panel-wide .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 6px 32px;
 }
 /* A value that links out, dressed as the credits' links are. */
