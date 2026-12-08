@@ -125,12 +125,11 @@ export function mount(root) {
       <section class="panel">
         <h3>Personalize and General</h3>
         <p class="note">
-          <strong>Personalize</strong> folds in what you own: cards show what
-          you have against what a vendor wants, recipes can be crafted, and
-          anything crafted drops out of the way.</p>
+          <strong>Personalize</strong> counts what you own against what
+          vendors want, lets you craft, and moves crafted items aside.</p>
         <p class="note">
-          <strong>General</strong> ignores all of it and shows the reference
-          data whole - every recipe, every material, every quantity.</p>
+          <strong>General</strong> shows the plain reference: every recipe,
+          material and quantity.</p>
         <div class="panel-actions">
           <button type="button" class="ghost-btn" id="s-mode"></button>
         </div>
