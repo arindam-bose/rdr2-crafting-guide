@@ -2686,6 +2686,14 @@ body:has(> .history-nav) { padding-bottom: calc(var(--tabs-h) + var(--tabs-inset
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* Stats' Overall takes the whole row, so its facts sit in columns, as
+   the tallies under it do, rather than one line each stretched across
+   the page with the value far from its name. */
+.stats .panel-wide .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 6px 32px;
+}
 /* A value that links out, dressed as the credits' links are. */
 .facts dd a {
   color: var(--accent-text);

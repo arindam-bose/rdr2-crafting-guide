@@ -62,7 +62,7 @@ function scoreboard() {
 
   return `
     <div class="settings stats">
-      <section class="panel">
+      <section class="panel panel-wide">
         <h3>Overall</h3>
         <dl class="facts">${facts([
           ['Ledger entries', s.entries, 'ledger'],
