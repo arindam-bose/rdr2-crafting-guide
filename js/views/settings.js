@@ -29,6 +29,17 @@ const SHARE = {
   url: 'https://arindambose.com/rdr2-crafting-guide/',
 };
 
+// The other two tools, as the README lists them.  Each of the three has
+// this tile; change the words in all of them together.
+const MORE_TOOLS = [
+  { name: 'Money Tracker',
+    url: 'https://arindambose.com/personal-money-tracker/',
+    about: 'What you earn, spend, save and invest, a year at a time, with monthly budgets, reports and your net worth.' },
+  { name: 'Habit Tracker',
+    url: 'https://arindambose.com/personal-habit-tracker/',
+    about: 'Tick off your daily habits, log sleep and screen time, and see your scores, streaks, heatmaps and monthly reports.' },
+];
+
 // The sources the reference data was built from, credited in the order
 // they were leaned on, with the Reddit posts kept together at the end.
 // `source` is the site or the author; `title` is what the page calls
@@ -258,6 +269,18 @@ export function mount(root) {
             </ul>
           </div>
         </div>
+      </section>
+
+      <section class="panel panel-wide">
+        <h3>More from the same maker</h3>
+        <p class="note">Two more free tools, made the same way: no ads, no
+          sign-up, they work offline, and what you enter stays with you. Each
+          opens in a new tab.</p>
+        <ul class="refs more-tools">
+          ${MORE_TOOLS.map((t) => `
+            <li><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer"
+                   ><strong>${esc(t.name)}</strong><small>${esc(t.about)}</small></a></li>`).join('')}
+        </ul>
       </section>
     </div>`;
 

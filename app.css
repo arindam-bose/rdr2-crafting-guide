@@ -2810,6 +2810,11 @@ button.help-btn:focus-visible {
   color: var(--ink-faint);
 }
 
+/* The other two tools, in the same tiles, sharing the row between them;
+   their line is a sentence to read rather than a title, so a size up. */
+.more-tools { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+.more-tools small { font-size: .8rem; line-height: 1.45; color: var(--ink-dim); }
+
 /* A font, credited: its name set in the face itself, and where it came
    from and on what terms under it.  Unlike .refs the row is not the tap
    target -- the links inside it are. */
