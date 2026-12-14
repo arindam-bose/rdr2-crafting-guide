@@ -248,18 +248,6 @@ export function mount(root) {
       </section>
 
       <section class="panel panel-wide">
-        <h3>More from the same maker</h3>
-        <p class="note">Two more free tools, made the same way: no ads, no
-          sign-up, they work offline, and what you enter stays with you. Each
-          opens in a new tab.</p>
-        <ul class="refs more-tools">
-          ${MORE_TOOLS.map((t) => `
-            <li><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer"
-                   ><strong>${esc(t.name)}</strong><small>${esc(t.about)}</small></a></li>`).join('')}
-        </ul>
-      </section>
-
-      <section class="panel panel-wide">
         <h3>Acknowledgements</h3>
         <p class="note">Where the reference data came from. None of this is
           mine; the guide is only the table they add up to.</p>
@@ -281,6 +269,18 @@ export function mount(root) {
             </ul>
           </div>
         </div>
+      </section>
+
+      <section class="panel panel-wide">
+        <h3>More from the same maker</h3>
+        <p class="note">Two more free tools, made the same way: no ads, no
+          sign-up, they work offline, and what you enter stays with you. Each
+          opens in a new tab.</p>
+        <ul class="refs more-tools">
+          ${MORE_TOOLS.map((t) => `
+            <li><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer"
+                   ><strong>${esc(t.name)}</strong><small>${esc(t.about)}</small></a></li>`).join('')}
+        </ul>
       </section>
     </div>`;
 

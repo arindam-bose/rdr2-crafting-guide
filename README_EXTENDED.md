@@ -922,5 +922,6 @@ static pages link the manifest too, so adding one of them opens the app.
 holds the one filled button on the page: *Buy me a coffee*, a plain link to
 buymeacoffee.com in a new tab. Not that site's widget or button image — those
 load from its servers, which the policy blocks and the privacy promise rules
-out. **More from the same maker**, under them, links to the Money Tracker and
+out. **More from the same maker**, the last tile, after the
+acknowledgements, links to the Money Tracker and
 the Habit Tracker in the README's words (`MORE_TOOLS` in `js/views/settings.js`).
