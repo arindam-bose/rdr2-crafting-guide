@@ -6,7 +6,7 @@ What to craft in Red Dead Redemption 2, what it needs, and what you already have
 
 **Open it: <https://arindambose.com/rdr2-crafting-guide/>**
 
-Current version: 3.0.35
+Current version: 3.0.36
 
 ![A pixel-art cowboy by a campfire at dusk](images/pixel-cowboy-campfire-at-dusk-960.jpg)
 
@@ -106,6 +106,16 @@ a file.
 The [extended README](README_EXTENDED.md) covers the rest: the privacy policy
 in detail, how the database and the search pages are built, hosting, the
 design, and every screen.
+
+## More from the same maker
+
+Two more free tools, made the same way: no ads, no sign-up, they work offline, and what you enter stays
+with you.
+
+- **[Money Tracker](https://arindambose.com/personal-money-tracker/)** ([source](https://github.com/arindam-bose/personal-money-tracker)): what you earn, spend, save and invest, a year at a
+  time, with monthly budgets, reports and your net worth.
+- **[Habit Tracker](https://arindambose.com/personal-habit-tracker/)** ([source](https://github.com/arindam-bose/personal-habit-tracker)): tick off your daily habits, log sleep and
+  screen time, and see your scores, streaks, heatmaps and monthly reports.
 
 ## Credits
 
