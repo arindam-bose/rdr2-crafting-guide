@@ -283,7 +283,8 @@ hand.
                           the Transfer panel
       views/recipes.js    the catalogue, and the recipe dialog you craft in
       views/settings.js   backup and restore, reset, About with
-                          the home-screen install, and the Support tile
+                          the home-screen install, the Support tile, and the
+                          links to the other two tools
       views/ledger.js     the history, as a dialog opened from Stats
       views/stats.js      Stats, a page under More: your scoreboard in
                           Personalize, the switch to it in General
@@ -921,4 +922,5 @@ static pages link the manifest too, so adding one of them opens the app.
 holds the one filled button on the page: *Buy me a coffee*, a plain link to
 buymeacoffee.com in a new tab. Not that site's widget or button image — those
 load from its servers, which the policy blocks and the privacy promise rules
-out.
+out. **More from the same maker**, under them, links to the Money Tracker and
+the Habit Tracker in the README's words (`MORE_TOOLS` in `js/views/settings.js`).
