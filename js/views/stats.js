@@ -271,14 +271,15 @@ function progressRow(label, made, total, { aria = '', opens = null } = {}) {
 // across repaints and trips to other pages.
 const openNeeds = new Set();
 
-// A shortlist's groups, in the order a hunt goes: what is caught
-// perfect, what any bird of its kind gives, the legendaries, then the
-// rest of an animal and what is bought or found.  The caption names
-// the quality, so a row drops it: Rat Pelt under Perfect.
+// A shortlist's groups: the legendaries first, the biggest hunts and
+// the fewest of them, then what is caught perfect, what any bird of
+// its kind gives, the rest of an animal and what is bought or found.
+// The caption names the quality, so a row drops it: Rat Pelt under
+// Perfect.
 const NEED_GROUPS = [
+  { caption: 'Legendary', mark: 'legendary', test: (m) => m.quality === 'Legendary' },
   { caption: 'Perfect', mark: 'perfect', test: (m) => m.quality === 'Perfect' },
   { caption: 'Feathers', test: (m) => m.body_part === 'Feather' },
-  { caption: 'Legendary', mark: 'legendary', test: (m) => m.quality === 'Legendary' },
   { caption: 'Other animal parts', test: (m) => m.source_type === 'animal' },
   { caption: 'Misc. items', test: () => true },
 ];
