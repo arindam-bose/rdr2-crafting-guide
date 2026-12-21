@@ -193,7 +193,8 @@ function outfitsPanel(outfits, done) {
 
 // The animals table's types, as the tally names them.  Fish feed no
 // vendor recipe, so they never show; listed anyway, in case one does.
-// Legendaries are a tally of their own, whatever their type.
+// Legendaries are a tally of their own, whatever their type, and
+// come first, as their list does.
 const ANIMAL_KINDS = [['animal', 'Animals'], ['bird', 'Birds'], ['fish', 'Fish']];
 
 /**
@@ -211,11 +212,11 @@ function animalsPanel(animals) {
     { aria: `${group.filter((a) => a.done).length} of ${group.length} ${label.toLowerCase()} done` });
 
   const tallies = [
+    legendary.length ? tally('Legendary', legendary) : '',
     ...ANIMAL_KINDS.map(([type, label]) => {
       const kind = plain.filter((a) => a.type === type);
       return kind.length ? tally(label, kind) : '';
     }),
-    legendary.length ? tally('Legendary', legendary) : '',
   ].join('');
 
   return `
