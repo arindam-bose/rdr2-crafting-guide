@@ -61,6 +61,7 @@ const SORTS = {
 export function mount(root) {
   const stations = queries.stations();
   const categories = queries.categories();
+  const outfits = queries.outfits();
 
   // What this list was narrowed to earlier in the session, if anything.
   // A category has to belong to the kept tab: the two share none.
@@ -69,8 +70,9 @@ export function mount(root) {
     category: (v) => typeof v === 'string',
     show: (v) => ['all', 'ready', 'done'].includes(v),
     kind: (v) => KINDS.some((k) => k.id === v),
+    outfit: (v) => v === '' || outfits.some((o) => o.id === v),
   });
-  const state = { search: '', station: null, category: '', show: 'all',
+  const state = { search: '', station: null, category: '', outfit: '', show: 'all',
                   kind: KINDS[0].id, shown: PAGE,
                   ...kept,
                   ...toolbar.restoreSort('recipes', SORTS,
@@ -91,7 +93,7 @@ export function mount(root) {
     <div class="view-head">
     <div class="toolbar">
       ${toolbar.searchBox('r-search', 'Search a recipe, set or material…')}
-      ${toolbar.categoryFilter('r-category')}
+      ${toolbar.categoryFilter('r-category', { outfit: 'r-outfit' })}
       ${toolbar.allChip('r-all')}
       ${toolbar.chipRow('r-stations', 'station',
         stations.map((s) => ({ value: s.id, label: s.name, icon: stationIcon(s.id) })),
@@ -115,6 +117,11 @@ export function mount(root) {
   const stationChips = root.querySelector('#r-stations');
   const allChips = root.querySelector('#r-all');
   const categorySelect = root.querySelector('#r-category');
+  // Every outfit is always on offer: each has a piece at the Trapper,
+  // so none is ever empty for long, and Stats opens the page on one.
+  const outfitSelect = root.querySelector('#r-outfit');
+  outfitSelect.innerHTML = `<option value="">Every outfit</option>${outfits
+    .map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}`;
   const kindTabs = root.querySelector('#r-kinds');
   const pagerBox = root.querySelector('#r-pager');
   const dirButton = root.querySelector('#r-dir');
@@ -134,6 +141,7 @@ export function mount(root) {
   const clearButton = root.querySelector('#r-clear');
   toolbar.wireClearFilters(clearButton, searchInput, () => {
     state.category = '';
+    state.outfit = '';
     state.station = null;
     state.show = 'all';
   });
@@ -154,6 +162,14 @@ export function mount(root) {
 
   categorySelect.addEventListener('change', (event) => {
     state.category = event.target.value;
+    refilter();
+  });
+
+  // An outfit narrows what the category menu offers, as a chip does,
+  // so it lets go of a category the outfit has no piece in.
+  outfitSelect.addEventListener('change', (event) => {
+    state.outfit = event.target.value;
+    chipsChanged = true;
     refilter();
   });
 
@@ -209,19 +225,21 @@ export function mount(root) {
 
   function update() {
     toolbar.keepFilters('recipes', { query: searchInput.value, station: state.station,
-                                     category: state.category, show: state.show,
-                                     kind: state.kind });
+                                     category: state.category, outfit: state.outfit,
+                                     show: state.show, kind: state.kind });
     const personal = store.isPersonal();
     const vendor = state.kind === 'vendor';
 
     // Vendors and progress mean nothing at your own fire.
     stationChips.hidden = !vendor;
+    outfitSelect.hidden = !vendor;
+    outfitSelect.value = state.outfit;
     showChips.hidden = !personal || !vendor;
     paintChips();
     // The chips only narrow where they show: vendor recipes, and the
     // state chips in Personalize only.
     clearButton.hidden = !(state.search || state.category
-                           || (vendor && state.station)
+                           || (vendor && (state.station || state.outfit))
                            || (personal && vendor && state.show !== 'all'));
     markRules();
 
@@ -337,12 +355,13 @@ function groupBy(rows, key) {
 /**
  * Everything but the tab and the category: the tabs count what matches
  * on each side, and update() offers and narrows by the category.
- * The vendor chips and the progress chips are hidden on the campfire
- * tab, so they only ever narrow vendor recipes.
+ * The vendor chips, the outfit menu and the progress chips are hidden
+ * on the campfire tab, so they only ever narrow vendor recipes.
  */
 function matches(r, state, personal, plantNames) {
   if (!r.repeatable) {
     if (state.station && r.station_id !== state.station) return false;
+    if (state.outfit && r.set_id !== state.outfit) return false;
   }
 
   if (personal && !r.repeatable) {

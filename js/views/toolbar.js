@@ -45,12 +45,14 @@ export function clearFilters(id) {
 /**
  * The category dropdown, under the word that heads the filters.  Its
  * options are filled later, by fillCategories, from what the other
- * filters leave.
+ * filters leave.  `outfit`, on Recipes, is the id of a second menu
+ * beside it, for one outfit's pieces; the page fills that one too.
  */
-export function categoryFilter(id) {
+export function categoryFilter(id, { outfit = '' } = {}) {
   return `
     <div class="filter">Filters
       <select class="select" id="${esc(id)}" aria-label="Category"></select>
+      ${outfit ? `<select class="select" id="${esc(outfit)}" aria-label="Outfit"></select>` : ''}
     </div>`;
 }
 

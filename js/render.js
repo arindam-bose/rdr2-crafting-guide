@@ -724,12 +724,18 @@ function demandRow(d, personal) {
  * A labelled count against its total, with a bar: a card's vendor
  * demand (have/needed), and Stats' crafted tallies (made/total).
  * `mark` is an icon's markup; `label` and `aria` are plain text.
+ * `opens`, `[attribute, value]`, makes the label a button carrying
+ * `data-<attribute>`, for the page to act on -- Stats' outfits, which
+ * open Recipes on that outfit.
  */
 export function tallyRow({ label, mark = '', colour = '', count, total,
-                           countClass = '', short = false, aria, pct }) {
+                           countClass = '', short = false, aria, pct, opens = null }) {
+  const name = opens
+    ? `<button type="button" class="fact-open" data-${esc(opens[0])}="${esc(opens[1])}">${esc(label)}</button>`
+    : esc(label);
   return `
     <div class="demand ${colour}">
-      <span class="station">${mark}${esc(label)}:</span>
+      <span class="station">${mark}${name}:</span>
       <span class="qty"><span class="${countClass}">${count}</span>/${total}</span>
       <span class="bar${short ? ' short' : ''}" role="img" aria-label="${esc(aria)}"
         ><i style="width:${pct}%"></i></span>

@@ -691,6 +691,12 @@ the category and the chips at once; the sort and the tab stay. The category
 dropdown offers only the categories the other filters leave, and a vendor or
 progress chip that leaves the chosen category empty lets it go back to Every
 category (a search does not: a half-typed word should not lose it).
+On Recipes' vendor tab a second dropdown sits beside the category: **Every
+outfit**, or one of the sixteen, narrowing the list to that outfit's pieces.
+It works like a vendor chip -- it narrows only vendor recipes, hides on the
+Campfire tab, counts towards Clear, and lets go of a category the outfit has
+no piece in -- but always offers all sixteen. On a phone the two dropdowns
+share the row and shorten to fit.
 A group that wraps to the start of a line drops its rule there: CSS cannot see
 a wrap, so `toolbar.wireRules` marks it `.line-start`, measuring with every
 rule showing so a group cannot flicker between the two.
@@ -722,7 +728,7 @@ nearly always want, and the choice is remembered per screen.
 
 The filters are remembered too, but only for the session: the search text,
 the tab, the vendor and progress chips and the category on Materials and
-Recipes, and the search and category on Inventory, are kept in
+Recipes, the outfit on Recipes, and the search and category on Inventory, are kept in
 `sessionStorage`, so going to another page and coming back finds each list as
 it was left. They last as long as the browser tab does, and no backup carries
 them: a sort is how you like a list, a filter is what you were looking for just
@@ -798,7 +804,9 @@ held, recipes crafted against the 165 that can be, money
 spent crafting, and how many of the sixteen wearable outfits are complete —
 every piece in a set crafted, not just started. Below that, **Outfits** lists
 all sixteen by name, each with its pieces crafted out of its four or five and a
-bar, under a *Completed* count of its own; then **By category**,
+bar, under a *Completed* count of its own; each name opens Recipes on just
+that outfit's pieces, by writing the session's kept Recipes filters as the
+vendor tab and that outfit alone; then **By category**,
 with a bar each -- the categories grouped under the vendor who sells them,
 Pearson, Trapper, then Fence, since each category belongs to just one, each
 group headed by its vendor's own count, without a bar, trailed by a rule -- and **Animals done**: the animals

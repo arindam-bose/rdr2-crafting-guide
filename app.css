@@ -1020,6 +1020,10 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
   color: var(--ink-faint);
 }
 .sort .select { font-size: .82rem; padding: 7px 10px; }
+/* Recipes' filters hold two menus, category and outfit, which on a
+   phone are wider together than the row: the group stops at the
+   toolbar's edge, and the menus give up the width between them. */
+.filter { min-width: 0; max-width: 100%; }
 
 /* iOS zooms the page in on any field set smaller than 16px when it takes
    focus, and leaves it zoomed after.  So on iOS alone (the same test as

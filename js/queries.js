@@ -190,6 +190,8 @@ export function recipeList() {
                loc.id   AS location_id,
                loc.name AS location,
                s.name  AS set_name,
+               r.set_id,
+               s.set_type,
                CASE WHEN r.repeatable THEN 'wanted'
                     ELSE COALESCE(t.state, 'wanted') END AS state,
                COUNT(sl.recipe_id)                 AS needs,
@@ -239,6 +241,11 @@ export function categories() {
   return db.all(`SELECT DISTINCT category, repeatable FROM recipes
                  WHERE category IS NOT NULL
                  ORDER BY category`);
+}
+
+/** The sixteen wearable outfits, for Recipes' Outfit menu. */
+export function outfits() {
+  return db.all(`SELECT id, name FROM sets WHERE set_type = 'outfit' ORDER BY name`);
 }
 
 // ------------------------------------------------------------
