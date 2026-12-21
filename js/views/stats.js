@@ -193,15 +193,16 @@ function outfitsPanel(outfits, done) {
 
 // The animals table's types, as the tally names them.  Fish feed no
 // vendor recipe, so they never show; listed anyway, in case one does.
-// Legendaries are a tally of their own, whatever their type.
-const ANIMAL_KINDS = [['animal', 'Animals'], ['bird', 'Birds'], ['fish', 'Fish']];
+// Legendaries are a tally of their own, whatever their type, and
+// come first, as their list does.
+const ANIMAL_KINDS = [['animal', 'Perfect Animals'], ['bird', 'Birds'], ['fish', 'Fish']];
 
 /**
  * The animals you are done hunting: every Pearson, Trapper and Fence
  * recipe made from them crafted, or covered by what you already hold
  * at its vendor.  A legendary is its own hunt, so it is counted and
  * listed apart from the plain animal.  A tally for each kind, then the
- * names of the ones done, or "None yet."
+ * names of the ones done, legendaries first, or "None yet."
  */
 function animalsPanel(animals) {
   const plain = animals.filter((a) => !a.legendary);
@@ -211,11 +212,11 @@ function animalsPanel(animals) {
     { aria: `${group.filter((a) => a.done).length} of ${group.length} ${label.toLowerCase()} done` });
 
   const tallies = [
+    legendary.length ? tally('Legendary Animals', legendary) : '',
     ...ANIMAL_KINDS.map(([type, label]) => {
       const kind = plain.filter((a) => a.type === type);
       return kind.length ? tally(label, kind) : '';
     }),
-    legendary.length ? tally('Legendary', legendary) : '',
   ].join('');
 
   return `
@@ -229,9 +230,9 @@ function animalsPanel(animals) {
           + 'edge: you hold what is left, still to craft.' })}
       </div>
       <div class="stat-grid">${tallies}</div>
-      ${doneList('Animals and birds', plain)}
       ${doneList('Legendary animals', legendary,
         '<span class="stars stars-legendary" aria-hidden="true"></span>')}
+      ${doneList('Perfect animals and birds', plain)}
     </section>`;
 }
 
@@ -271,14 +272,15 @@ function progressRow(label, made, total, { aria = '', opens = null } = {}) {
 // across repaints and trips to other pages.
 const openNeeds = new Set();
 
-// A shortlist's groups, in the order a hunt goes: what is caught
-// perfect, what any bird of its kind gives, the legendaries, then the
-// rest of an animal and what is bought or found.  The caption names
-// the quality, so a row drops it: Rat Pelt under Perfect.
+// A shortlist's groups: the legendaries first, the biggest hunts and
+// the fewest of them, then what is caught perfect, what any bird of
+// its kind gives, the rest of an animal and what is bought or found.
+// The caption names the quality, so a row drops it: Rat Pelt under
+// Perfect.
 const NEED_GROUPS = [
+  { caption: 'Legendary', mark: 'legendary', test: (m) => m.quality === 'Legendary' },
   { caption: 'Perfect', mark: 'perfect', test: (m) => m.quality === 'Perfect' },
   { caption: 'Feathers', test: (m) => m.body_part === 'Feather' },
-  { caption: 'Legendary', mark: 'legendary', test: (m) => m.quality === 'Legendary' },
   { caption: 'Other animal parts', test: (m) => m.source_type === 'animal' },
   { caption: 'Misc. items', test: () => true },
 ];
