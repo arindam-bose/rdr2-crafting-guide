@@ -149,6 +149,50 @@ CREATE VIEW set_progress AS
     JOIN      recipe_state rs ON rs.recipe_id = r.id AND rs.vendor
     GROUP BY  s.id;
 
+-- ------------------------------------------------------------
+-- Every animal some vendor recipe needs, and whether you are done
+-- hunting it: nothing left to hunt it for.  Split in two where it
+-- has a legendary as well -- the Legendary Wolf is a different hunt
+-- from a wolf -- by whether the material is stamped Legendary.
+--
+--   recipes  the Pearson, Trapper and Fence recipes made from it
+--   made     how many of those are crafted
+--   done     1 when every one is crafted or covered by what is
+--            already held where its vendor draws from (the Fence
+--            on the Satchel); made = recipes is "all crafted"
+--
+-- Stock is pooled per material and place, so two recipes at one
+-- vendor cannot both count the same pelt.  No material a vendor
+-- wants comes from more than one animal, so none is counted against
+-- an animal another could have supplied.
+-- ------------------------------------------------------------
+CREATE VIEW animal_hunts AS
+    WITH uses AS (
+        SELECT   a.id, a.name, a.type,
+                 COALESCE(i.quality = 'Legendary', 0) AS legendary,
+                 rk.ingredient_id, rk.location_id, rk.qty, rk.have,
+                 rk.recipe_id, rs.done AS made
+        FROM     animals a
+        JOIN     ingredient_animals ia ON ia.animal_id = a.id
+        JOIN     ingredients        i  ON i.id = ia.ingredient_id
+        JOIN     recipe_stock       rk ON rk.ingredient_id = i.id
+        JOIN     recipe_state       rs ON rs.recipe_id = rk.recipe_id AND rs.vendor
+    ),
+    wants AS (
+        SELECT   id, legendary,
+                 SUM(CASE WHEN made THEN 0 ELSE qty END) <= MAX(have) AS covered
+        FROM     uses
+        GROUP BY id, legendary, ingredient_id, location_id
+    )
+    SELECT   u.id                                                  AS animal_id,
+             u.name, u.type, u.legendary,
+             COUNT(DISTINCT u.recipe_id)                           AS recipes,
+             COUNT(DISTINCT CASE WHEN u.made THEN u.recipe_id END) AS made,
+             (SELECT MIN(w.covered) FROM wants w
+              WHERE  w.id = u.id AND w.legendary = u.legendary)    AS done
+    FROM     uses u
+    GROUP BY u.id, u.legendary;
+
 
 -- ============================================================
 -- QUERIES

@@ -121,6 +121,10 @@ nothing, so a backup is still just the ledger and the targets:
 - `set_progress` — each set (outfit, vendor collection, camp area) with its
   vendor pieces, `total` and `made`; complete when the two are equal. Stats'
   outfit counts and its Outfits tile read it.
+- `animal_hunts` — every animal a vendor recipe needs, a legendary apart from
+  the plain animal, with its `recipes`, how many are `made`, and `done`: each
+  either crafted or covered by stock where its vendor draws from. Stats' Animals
+  done and its legendary count read it.
 
 ## Running it
 
