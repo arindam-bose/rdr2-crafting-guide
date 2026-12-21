@@ -86,6 +86,26 @@ CREATE TABLE targets (
     updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- ------------------------------------------------------------
+-- Every recipe's state, said once.  Read this rather than joining
+-- `targets`: a vendor recipe absent from it is 'wanted', and a
+-- campfire recipe -- made as often as you like, never ticked off --
+-- has no state to track, so it reads 'campfire'.
+--
+--   vendor  1 for the one-time Pearson, Trapper and Fence recipes,
+--           the only ones any count of "crafted" is over
+--   done    1 for a vendor recipe crafted, 0 for anything else
+-- ------------------------------------------------------------
+CREATE VIEW recipe_state AS
+    SELECT    r.id                                  AS recipe_id,
+              r.repeatable = 0                      AS vendor,
+              CASE WHEN r.repeatable THEN 'campfire'
+                   ELSE COALESCE(t.state, 'wanted') END AS state,
+              r.repeatable = 0
+                AND COALESCE(t.state, 'wanted') = 'done' AS done
+    FROM      recipes r
+    LEFT JOIN targets t ON t.recipe_id = r.id;
+
 
 -- ============================================================
 -- QUERIES

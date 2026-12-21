@@ -105,6 +105,17 @@ so the page never shows a change the next load would not find.
 Demand is per **station**, stock is per **location** — the Fence sells from its
 own counter but draws on your Satchel.
 
+What is derived from the two is said once, as views beside the tables, and the
+queries read those rather than working it out again each time. Views store
+nothing, so a backup is still just the ledger and the targets:
+
+- `inventory` — the current stock, per material and location; `inventory_totals`
+  the same ledger as lifetime totals (gathered, received, used crafting).
+- `recipe_state` — every recipe's state: `wanted` or `done` for a vendor recipe
+  (absent from `targets` means wanted), `campfire` for one made at your fire,
+  which has no state; with `vendor` and `done` flags, since every count of
+  "crafted" is over the 165 vendor recipes alone.
+
 ## Running it
 
 Any static server, from the repository root:

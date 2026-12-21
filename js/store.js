@@ -452,8 +452,8 @@ export function stats() {
     spentCents: one(`
       SELECT COALESCE(SUM(r.price_cents), 0) AS n
       FROM   recipes r
-      JOIN   targets t ON t.recipe_id = r.id
-      WHERE  t.state = 'done' AND r.repeatable = 0`),
+      JOIN   recipe_state rs ON rs.recipe_id = r.id
+      WHERE  rs.done`),
     // Denominator and numerator share the same population -- outfit sets
     // with at least one vendor recipe -- so a set with none yet (or only
     // a campfire recipe, which is never marked done) can't sit forever
@@ -467,11 +467,11 @@ export function stats() {
       SELECT COUNT(*) AS n FROM (
         SELECT   s.id
         FROM     sets s
-        JOIN     recipes r ON r.set_id = s.id AND r.repeatable = 0
-        LEFT JOIN targets t ON t.recipe_id = r.id
+        JOIN     recipes r ON r.set_id = s.id
+        JOIN     recipe_state rs ON rs.recipe_id = r.id AND rs.vendor
         WHERE    s.set_type = 'outfit'
         GROUP BY s.id
-        HAVING   MIN(COALESCE(t.state, 'wanted') = 'done') = 1)`),
+        HAVING   MIN(rs.done) = 1)`),
     // Each category is sold by one vendor, so the vendor rides along
     // for Stats to group them under.
     byCategory: db.all(`
@@ -479,11 +479,11 @@ export function stats() {
                  st.id                                             AS station_id,
                  st.name                                           AS station,
                  COUNT(*)                                          AS total,
-                 SUM(CASE WHEN t.state = 'done' THEN 1 ELSE 0 END) AS made
+                 SUM(rs.done)                                      AS made
       FROM       recipes r
       JOIN       stations st ON st.id = r.station_id
-      LEFT JOIN  targets t ON t.recipe_id = r.id
-      WHERE      r.repeatable = 0 AND r.category IS NOT NULL
+      JOIN       recipe_state rs ON rs.recipe_id = r.id
+      WHERE      rs.vendor AND r.category IS NOT NULL
       GROUP BY   st.id, r.category
       ORDER BY   r.category`),
     byVendor: db.all(`
@@ -491,11 +491,11 @@ export function stats() {
                  st.name                                           AS station,
                  st.color                                          AS color,
                  COUNT(*)                                          AS total,
-                 SUM(CASE WHEN t.state = 'done' THEN 1 ELSE 0 END) AS made
+                 SUM(rs.done)                                      AS made
       FROM       recipes r
       JOIN       stations st ON st.id = r.station_id
-      LEFT JOIN  targets t ON t.recipe_id = r.id
-      WHERE      r.repeatable = 0
+      JOIN       recipe_state rs ON rs.recipe_id = r.id
+      WHERE      rs.vendor
       GROUP BY   st.id`),
   };
 }
@@ -510,10 +510,10 @@ export function outfits() {
   return db.all(`
     SELECT   s.id AS id, s.name AS name,
              COUNT(*)                                          AS total,
-             SUM(CASE WHEN t.state = 'done' THEN 1 ELSE 0 END) AS made
+             SUM(rs.done)                                      AS made
     FROM     sets s
-    JOIN     recipes r ON r.set_id = s.id AND r.repeatable = 0
-    LEFT JOIN targets t ON t.recipe_id = r.id
+    JOIN     recipes r ON r.set_id = s.id
+    JOIN     recipe_state rs ON rs.recipe_id = r.id AND rs.vendor
     WHERE    s.set_type = 'outfit'
     GROUP BY s.id
     ORDER BY s.name`);
@@ -540,14 +540,14 @@ export function animalsDone() {
                COALESCE(i.quality = 'Legendary', 0)        AS legendary,
                ri.ingredient_id AS ingredient_id, ri.qty AS qty,
                r.id AS recipe_id, st.location_id AS location_id,
-               COALESCE(t.state, 'wanted') = 'done'        AS made
+               rs.done                                     AS made
       FROM     animals a
       JOIN     ingredient_animals ia ON ia.animal_id = a.id
       JOIN     ingredients i         ON i.id = ia.ingredient_id
       JOIN     recipe_ingredients ri ON ri.ingredient_id = i.id
       JOIN     recipes r             ON r.id = ri.recipe_id AND r.repeatable = 0
       JOIN     stations st           ON st.id = r.station_id
-      LEFT JOIN targets t            ON t.recipe_id = r.id
+      JOIN     recipe_state rs       ON rs.recipe_id = r.id
     ),
     wants AS (
       SELECT   u.id, u.legendary,
