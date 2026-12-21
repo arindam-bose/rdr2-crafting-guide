@@ -132,6 +132,23 @@ CREATE VIEW recipe_stock AS
     LEFT JOIN inventory inv ON inv.ingredient_id = ri.ingredient_id
                            AND inv.location_id   = st.location_id;
 
+-- ------------------------------------------------------------
+-- Each set's pieces, and how many are crafted: the outfits, the
+-- vendors' collections, the camp areas.  Over vendor recipes
+-- only, so a set is complete when made = total -- a set with no
+-- vendor recipe has nothing to complete, and no row.
+-- ------------------------------------------------------------
+CREATE VIEW set_progress AS
+    SELECT    s.id         AS set_id,
+              s.name       AS name,
+              s.set_type   AS set_type,
+              COUNT(*)     AS total,
+              SUM(rs.done) AS made
+    FROM      sets s
+    JOIN      recipes      r  ON r.set_id     = s.id
+    JOIN      recipe_state rs ON rs.recipe_id = r.id AND rs.vendor
+    GROUP BY  s.id;
+
 
 -- ============================================================
 -- QUERIES

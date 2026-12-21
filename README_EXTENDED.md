@@ -118,6 +118,9 @@ nothing, so a backup is still just the ledger and the targets:
 - `recipe_stock` — every ingredient of every recipe beside what is held where
   that recipe draws from (`have`) and whether that is enough (`covered`): the
   recipe to station to location to stock walk, done once.
+- `set_progress` — each set (outfit, vendor collection, camp area) with its
+  vendor pieces, `total` and `made`; complete when the two are equal. Stats'
+  outfit counts and its Outfits tile read it.
 
 ## Running it
 

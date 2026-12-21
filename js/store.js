@@ -454,24 +454,13 @@ export function stats() {
       FROM   recipes r
       JOIN   recipe_state rs ON rs.recipe_id = r.id
       WHERE  rs.done`),
-    // Denominator and numerator share the same population -- outfit sets
-    // with at least one vendor recipe -- so a set with none yet (or only
-    // a campfire recipe, which is never marked done) can't sit forever
-    // out of reach of 100%.
-    outfits: one(`
-      SELECT COUNT(DISTINCT s.id) AS n
-      FROM   sets s
-      JOIN   recipes r ON r.set_id = s.id
-      WHERE  s.set_type = 'outfit' AND r.repeatable = 0`),
-    outfitsDone: one(`
-      SELECT COUNT(*) AS n FROM (
-        SELECT   s.id
-        FROM     sets s
-        JOIN     recipes r ON r.set_id = s.id
-        JOIN     recipe_state rs ON rs.recipe_id = r.id AND rs.vendor
-        WHERE    s.set_type = 'outfit'
-        GROUP BY s.id
-        HAVING   MIN(rs.done) = 1)`),
+    // Denominator and numerator share the same population -- set_progress
+    // has a row only for an outfit with a vendor recipe -- so a set with
+    // none yet (or only a campfire recipe, which is never marked done)
+    // can't sit forever out of reach of 100%.
+    outfits: one("SELECT COUNT(*) AS n FROM set_progress WHERE set_type = 'outfit'"),
+    outfitsDone: one(`SELECT COUNT(*) AS n FROM set_progress
+                      WHERE set_type = 'outfit' AND made = total`),
     // Each category is sold by one vendor, so the vendor rides along
     // for Stats to group them under.
     byCategory: db.all(`
@@ -508,15 +497,10 @@ export function stats() {
  */
 export function outfits() {
   return db.all(`
-    SELECT   s.id AS id, s.name AS name,
-             COUNT(*)                                          AS total,
-             SUM(rs.done)                                      AS made
-    FROM     sets s
-    JOIN     recipes r ON r.set_id = s.id
-    JOIN     recipe_state rs ON rs.recipe_id = r.id AND rs.vendor
-    WHERE    s.set_type = 'outfit'
-    GROUP BY s.id
-    ORDER BY s.name`);
+    SELECT   set_id AS id, name, total, made
+    FROM     set_progress
+    WHERE    set_type = 'outfit'
+    ORDER BY name`);
 }
 
 /**
