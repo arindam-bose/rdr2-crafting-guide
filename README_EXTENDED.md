@@ -115,6 +115,9 @@ nothing, so a backup is still just the ledger and the targets:
   (absent from `targets` means wanted), `campfire` for one made at your fire,
   which has no state; with `vendor` and `done` flags, since every count of
   "crafted" is over the 165 vendor recipes alone.
+- `recipe_stock` — every ingredient of every recipe beside what is held where
+  that recipe draws from (`have`) and whether that is enough (`covered`): the
+  recipe to station to location to stock walk, done once.
 
 ## Running it
 

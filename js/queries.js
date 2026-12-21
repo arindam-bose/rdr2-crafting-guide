@@ -57,15 +57,13 @@ export function materials({ personal = true } = {}) {
                loc.id               AS location_id,
                loc.name             AS location,
                ${open}              AS needed,
-               COALESCE(inv.qty, 0) AS have
-    FROM       recipe_ingredients ri
+               ri.have              AS have
+    FROM       recipe_stock ri
     JOIN       recipes      r   ON r.id   = ri.recipe_id
     JOIN       stations     st  ON st.id  = r.station_id
     JOIN       locations    loc ON loc.id = st.location_id
     JOIN       ingredients  ing ON ing.id = ri.ingredient_id
     JOIN       recipe_state rs  ON rs.recipe_id = r.id
-    LEFT JOIN  inventory    inv ON inv.ingredient_id = ing.id
-                               AND inv.location_id   = st.location_id
     GROUP BY   ing.id, st.id
     ORDER BY   ing.name, st.name
   `);
@@ -170,15 +168,9 @@ export function recipeList() {
   // this is the plain per-ingredient count it always was.
   return db.all(`
     WITH slots AS (
-      SELECT     ri.recipe_id,
-                 MAX(ri.qty)                         AS qty,
-                 MAX(COALESCE(inv.qty, 0) >= ri.qty) AS covered
-      FROM       recipe_ingredients ri
-      JOIN       recipes  r  ON r.id  = ri.recipe_id
-      JOIN       stations st ON st.id = r.station_id
-      LEFT JOIN  inventory inv ON inv.ingredient_id = ri.ingredient_id
-                              AND inv.location_id   = st.location_id
-      GROUP BY   ri.recipe_id, ri.slot
+      SELECT     recipe_id, MAX(qty) AS qty, MAX(covered) AS covered
+      FROM       recipe_stock
+      GROUP BY   recipe_id, slot
     )
     SELECT     r.id, r.name, r.category, r.price_cents, r.description,
                r.repeatable, r.link,
@@ -218,14 +210,10 @@ export function recipeIngredients() {
                ing.source_type AS source_type,
                ing.quality     AS quality,
                ri.qty          AS qty,
-               COALESCE(inv.qty, 0)           AS have,
-               COALESCE(inv.qty, 0) >= ri.qty AS satisfied
-    FROM       recipe_ingredients ri
-    JOIN       recipes     r   ON r.id   = ri.recipe_id
-    JOIN       stations    st  ON st.id  = r.station_id
+               ri.have         AS have,
+               ri.covered      AS satisfied
+    FROM       recipe_stock ri
     JOIN       ingredients ing ON ing.id = ri.ingredient_id
-    LEFT JOIN  inventory   inv ON inv.ingredient_id = ing.id
-                              AND inv.location_id   = st.location_id
     ORDER BY   ing.name
   `);
 }

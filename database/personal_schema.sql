@@ -106,6 +106,32 @@ CREATE VIEW recipe_state AS
     FROM      recipes r
     LEFT JOIN targets t ON t.recipe_id = r.id;
 
+-- ------------------------------------------------------------
+-- Every ingredient of every recipe, beside what you hold of it
+-- where that recipe is made from: the station's own stock, or
+-- the Satchel for the Fence and the campfire.  Read this rather
+-- than walking recipe -> station -> location -> inventory again.
+--
+--   have     what is held there, 0 when none
+--   covered  1 when that is enough for this recipe alone
+--
+-- Rows sharing a recipe and a slot are alternatives: any one of
+-- them fills the slot.
+-- ------------------------------------------------------------
+CREATE VIEW recipe_stock AS
+    SELECT    ri.recipe_id,
+              ri.slot,
+              ri.ingredient_id,
+              ri.qty,
+              st.location_id,
+              COALESCE(inv.qty, 0)           AS have,
+              COALESCE(inv.qty, 0) >= ri.qty AS covered
+    FROM      recipe_ingredients ri
+    JOIN      recipes   r   ON r.id  = ri.recipe_id
+    JOIN      stations  st  ON st.id = r.station_id
+    LEFT JOIN inventory inv ON inv.ingredient_id = ri.ingredient_id
+                           AND inv.location_id   = st.location_id;
+
 
 -- ============================================================
 -- QUERIES
