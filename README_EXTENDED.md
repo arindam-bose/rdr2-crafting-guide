@@ -870,7 +870,7 @@ vendor draws from (the Fence on the Satchel), pooled per material so two
 recipes cannot both count one pelt. An *All vendors* tally heads it, then a fold
 per vendor, closed at first, its count on the fold in its colour; which are open
 is kept for the visit, across repaints. Inside, the materials are grouped as a
-hunt goes -- Perfect, Feathers, Legendary, Other animal parts, Items -- the
+hunt goes -- Perfect, Feathers, Legendary, Other animal parts, Misc. items -- the
 caption naming the quality so a row says Rat Pelt, not Perfect Rat Pelt. A row
 is its name and covered/total, no bar, edged green once all of it is covered.
 The `vendor_needs` view says what covered means.

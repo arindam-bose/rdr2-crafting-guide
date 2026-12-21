@@ -24,11 +24,13 @@ import { keepFilters } from './toolbar.js';
 // as a pair (Boots, Chaps, Gloves) are the exception.  A tally here is
 // a count of several, so this page pluralises on the way out instead;
 // irregular ones (a word ending in a consonant then "y") are listed,
+// and so is one with no plural (Camp Decor stays Camp Decor);
 // everything else just takes an "s".  A category already plural (Boots,
 // or a campfire one such as "Hunting Accessories") is left alone rather
 // than doubled up.
 const CATEGORY_PLURAL = {
   Accessory: 'Accessories',
+  Decor: 'Decor',
 };
 
 // By category's vendors, in the order the game's camp leads you to them;
@@ -278,8 +280,9 @@ const NEED_GROUPS = [
   { caption: 'Feathers', test: (m) => m.body_part === 'Feather' },
   { caption: 'Legendary', mark: 'legendary', test: (m) => m.quality === 'Legendary' },
   { caption: 'Other animal parts', test: (m) => m.source_type === 'animal' },
-  { caption: 'Items', test: () => true },
+  { caption: 'Misc. items', test: () => true },
 ];
+const needGroup = (m) => NEED_GROUPS.find((g) => g.test(m));
 
 /**
  * The shortlist: everything crafting every vendor recipe takes, in
@@ -300,18 +303,15 @@ function needsPanel(needs, vendors) {
     const covered = sum(rows, 'covered');
     const total = sum(rows, 'total');
 
-    const left = [...rows];
     const groups = NEED_GROUPS.map((g) => {
-      const mine = left.filter(g.test);
-      mine.forEach((m) => left.splice(left.indexOf(m), 1));
+      const mine = rows.filter((m) => needGroup(m) === g);
       if (!mine.length) return '';
-      const strip = g.mark ? new RegExp(`^${g.caption} `) : null;
       return `
         <div class="stat-group">
           <p class="list-label ruled">${esc(g.caption)}${g.mark
             ? `<span class="stars stars-${g.mark}" aria-hidden="true"></span>` : ''}</p>
           <div class="stat-grid">${mine.map((m) => {
-            const name = strip ? m.name.replace(strip, '') : m.name;
+            const name = g.mark ? m.name.replace(`${m.quality} `, '') : m.name;
             return `<div class="demand need-row${m.covered === m.total ? ' complete' : ''}"
               ><span class="station">${esc(name)}</span
               ><span class="qty"><span class="sr-only">${m.covered} of ${m.total} covered</span

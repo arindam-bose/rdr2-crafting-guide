@@ -203,9 +203,10 @@ CREATE VIEW animal_hunts AS
 --
 --   total    what all that vendor's recipes take of it
 --   used     what its crafted recipes took
---   have     what is held where that vendor draws from
+--   have     what is held where that vendor draws from; a balance
+--            run below nothing by a correction counts as none
 --   covered  used, plus as much of the rest as is held: never
---            more than total
+--            more than total, never less than used
 --
 -- One vendor draws on one place, so stock is pooled per material
 -- and vendor, and two recipes cannot both count one pelt.
@@ -215,7 +216,7 @@ CREATE VIEW vendor_needs AS
         SELECT   r.station_id, rk.ingredient_id,
                  SUM(rk.qty)                                AS total,
                  SUM(CASE WHEN rs.done THEN rk.qty ELSE 0 END) AS used,
-                 MAX(rk.have)                               AS have
+                 MAX(MAX(rk.have), 0)                       AS have
         FROM     recipe_stock rk
         JOIN     recipes      r  ON r.id = rk.recipe_id
         JOIN     recipe_state rs ON rs.recipe_id = r.id AND rs.vendor
