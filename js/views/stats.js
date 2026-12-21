@@ -76,6 +76,8 @@ function scoreboard() {
         ])}</dl>
       </section>
 
+      ${outfitsPanel(store.outfits())}
+
       ${animalsPanel(store.animalsDone())}
 
       <section class="panel panel-wide">
@@ -131,6 +133,27 @@ export function mount(root) {
       ledger.destroy();
     },
   };
+}
+
+/**
+ * The sixteen outfits, one tally each: its pieces crafted of all it
+ * has, edged green once every piece is made -- the same rule Overall's
+ * "Outfits completed" counts by.  In By category's grid, so the names
+ * line up in columns.
+ */
+function outfitsPanel(outfits) {
+  const done = outfits.filter((o) => o.total && o.made === o.total).length;
+  return `
+    <section class="panel panel-wide">
+      <h3>Outfits</h3>
+      <div class="stat-group">
+        <p class="demand stat-vendor"
+          ><span class="station">Completed:</span
+          ><span class="qty"><span class="${done ? 'have' : ''}">${done}</span>/${outfits.length}</span></p>
+        <div class="stat-grid">${outfits.map((o) => progressRow(o.name, o.made, o.total,
+          { aria: `${o.made} of ${o.total} pieces crafted for ${o.name}` })).join('')}</div>
+      </div>
+    </section>`;
 }
 
 // The animals table's types, as the tally names them.  Fish feed no

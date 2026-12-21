@@ -501,6 +501,25 @@ export function stats() {
 }
 
 /**
+ * Every wearable outfit, with how many of its pieces are crafted: the
+ * Stats page's Outfits tile.  The same population as stats()' outfit
+ * count -- outfit sets, one-time vendor recipes only -- so the rows
+ * complete here add up to its "Outfits completed".
+ */
+export function outfits() {
+  return db.all(`
+    SELECT   s.id AS id, s.name AS name,
+             COUNT(*)                                          AS total,
+             SUM(CASE WHEN t.state = 'done' THEN 1 ELSE 0 END) AS made
+    FROM     sets s
+    JOIN     recipes r ON r.set_id = s.id AND r.repeatable = 0
+    LEFT JOIN targets t ON t.recipe_id = r.id
+    WHERE    s.set_type = 'outfit'
+    GROUP BY s.id
+    ORDER BY s.name`);
+}
+
+/**
  * The animals Stats lists as done -- apart from stats(), which the
  * ledger, import and erase read just for a count, since this one
  * pools stock for every material a vendor wants.

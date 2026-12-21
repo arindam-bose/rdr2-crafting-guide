@@ -796,7 +796,9 @@ and offers **Turn on Personalize** -- no account or sign-in, the same switch as
 the masthead's. It shows materials
 held, recipes crafted against the 165 that can be, money
 spent crafting, and how many of the sixteen wearable outfits are complete —
-every piece in a set crafted, not just started. Below that, **By category**,
+every piece in a set crafted, not just started. Below that, **Outfits** lists
+all sixteen by name, each with its pieces crafted out of its four or five and a
+bar, under a *Completed* count of its own; then **By category**,
 with a bar each -- the categories grouped under the vendor who sells them,
 Pearson, Trapper, then Fence, since each category belongs to just one, each
 group headed by its vendor's own count, without a bar, trailed by a rule -- and **Animals done**: the animals
