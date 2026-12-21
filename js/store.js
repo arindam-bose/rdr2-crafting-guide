@@ -504,6 +504,20 @@ export function outfits() {
 }
 
 /**
+ * Stats' shortlist: every material each vendor's recipes take, crafted
+ * or not, with how much is covered -- the vendor_needs view, which
+ * says what "covered" means.  Each row carries what Stats groups it by.
+ */
+export function materialsNeeded() {
+  return db.all(`
+    SELECT   vn.station_id, vn.ingredient_id AS id, vn.total, vn.covered,
+             ing.name, ing.quality, ing.body_part, ing.source_type
+    FROM     vendor_needs vn
+    JOIN     ingredients ing ON ing.id = vn.ingredient_id
+    ORDER BY ing.name`);
+}
+
+/**
  * The animals Stats lists as done: the animal_hunts view, which says
  * what "done" means.  Apart from stats(), which the ledger, import
  * and erase read just for a count, since this one pools stock for
