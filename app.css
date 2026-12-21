@@ -1397,7 +1397,7 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
   text-transform: none;
 }
 /* Stats' captions trail the same rule, keeping their own spacing in
-   the tile: Animals done's (Animals and birds, Legendary animals) and
+   the tile: Animals done's (Legendary animals, Animals and birds) and
    By category's vendor rows (.stat-vendor, above). */
 .list-label.card-label,
 .list-label.ruled {

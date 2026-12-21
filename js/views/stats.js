@@ -201,7 +201,7 @@ const ANIMAL_KINDS = [['animal', 'Animals'], ['bird', 'Birds'], ['fish', 'Fish']
  * recipe made from them crafted, or covered by what you already hold
  * at its vendor.  A legendary is its own hunt, so it is counted and
  * listed apart from the plain animal.  A tally for each kind, then the
- * names of the ones done, or "None yet."
+ * names of the ones done, legendaries first, or "None yet."
  */
 function animalsPanel(animals) {
   const plain = animals.filter((a) => !a.legendary);
@@ -229,9 +229,9 @@ function animalsPanel(animals) {
           + 'edge: you hold what is left, still to craft.' })}
       </div>
       <div class="stat-grid">${tallies}</div>
-      ${doneList('Animals and birds', plain)}
       ${doneList('Legendary animals', legendary,
         '<span class="stars stars-legendary" aria-hidden="true"></span>')}
+      ${doneList('Animals and birds', plain)}
     </section>`;
 }
 

@@ -850,7 +850,8 @@ plain edge By category's rows wear when it is done on stock, still to craft. The
 Animals, Birds, Legendary or category row is edged plain until it is complete,
 then green; the vendor rows heading By category keep their vendor's colour. A legendary is its own hunt, so
 the Legendary Wolf is counted and listed apart from the wolf (under a
-*Legendary animals* caption, so its name just says Wolf), by whether the
+*Legendary animals* caption, listed before *Animals and birds*, so its name
+just says Wolf), by whether the
 material is stamped Legendary; tallies are Animals, Birds and Legendary. No
 material a vendor wants comes from more than one animal, so an animal is never
 held up by a recipe another could have supplied; fish feed no vendor recipe,
