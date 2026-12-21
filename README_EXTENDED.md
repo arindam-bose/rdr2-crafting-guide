@@ -828,8 +828,8 @@ every piece in a set crafted, not just started -- and how many legendary
 animals are completed: every vendor recipe made from one crafted, which is
 stricter than Animals done below, where stock held for the rest also counts --
 in as many columns as the
-width allows, a thin rule between each. Below that come **Outfits**, **Animals
-done** and **By category**, in that order. **Outfits** lists
+width allows, a thin rule between each. Below that come **Animals done**, **By
+category** and **Outfits**, in that order. **Outfits** lists
 all sixteen by name, each with its pieces crafted out of its four or five and a
 bar, under a *Completed* count of its own; each name opens Recipes on just
 that outfit's pieces, by writing the session's kept Recipes filters as the

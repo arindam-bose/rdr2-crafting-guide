@@ -84,8 +84,6 @@ function scoreboard() {
         ])}</dl>
       </section>
 
-      ${outfitsPanel(store.outfits(), s.outfitsDone)}
-
       ${animalsPanel(animals)}
 
       <section class="panel panel-wide">
@@ -104,6 +102,8 @@ function scoreboard() {
             </div>`;
         }).join('')}
       </section>
+
+      ${outfitsPanel(store.outfits(), s.outfitsDone)}
     </div>`;
 }
 
