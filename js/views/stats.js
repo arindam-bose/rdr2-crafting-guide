@@ -84,7 +84,7 @@ function scoreboard() {
         ])}</dl>
       </section>
 
-      ${outfitsPanel(store.outfits())}
+      ${outfitsPanel(store.outfits(), s.outfitsDone)}
 
       ${animalsPanel(animals)}
 
@@ -116,13 +116,14 @@ export function mount(root) {
   // on the scoreboard it brings.
   function update() {
     const had = root.contains(document.activeElement) ? document.activeElement : null;
+    // An outfit's name has no id: it is found again by its outfit.
+    const outfit = had?.dataset.outfit;
     const key = had && (had.id || (had.hasAttribute('data-ledger') && 'ledger'));
     root.innerHTML = store.isPersonal() ? scoreboard() : generalNote();
-    if (key) {
-      const again = key === 'ledger' || key === 'st-personalize'
-        ? root.querySelector('[data-ledger]') : root.querySelector(`#${CSS.escape(key)}`);
-      again?.focus({ preventScroll: true });
-    }
+    const again = outfit ? root.querySelector(`[data-outfit="${CSS.escape(outfit)}"]`)
+      : key === 'ledger' || key === 'st-personalize' ? root.querySelector('[data-ledger]')
+      : key ? root.querySelector(`#${CSS.escape(key)}`) : null;
+    again?.focus({ preventScroll: true });
     ledger.refresh();
   }
 
@@ -156,10 +157,10 @@ export function mount(root) {
  * The sixteen outfits, one tally each: its pieces crafted of all it
  * has, edged green once every piece is made -- the same rule Overall's
  * "Outfits completed" counts by.  In By category's grid, so the names
- * line up in columns.  Each name opens Recipes on that outfit.
+ * line up in columns.  Each name opens Recipes on that outfit.  `done`
+ * is Overall's own count, so the two never disagree.
  */
-function outfitsPanel(outfits) {
-  const done = outfits.filter((o) => o.total && o.made === o.total).length;
+function outfitsPanel(outfits, done) {
   return `
     <section class="panel panel-wide">
       <h3>Outfits</h3>

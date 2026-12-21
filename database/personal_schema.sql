@@ -5,7 +5,10 @@
 -- runs this file in the same sql.js connection as the read-only
 -- reference database, so the queries below join across both
 -- without an ATTACH.  Only the DDL runs: the queries are
--- comments, kept as the reference for js/queries.js.
+-- comments, the four shapes the layer was designed around.  The
+-- live ones, in js/queries.js and js/store.js, read the views
+-- below (recipe_state, recipe_stock, ...) rather than joining
+-- targets and inventory afresh each time.
 -- ============================================================
 
 PRAGMA foreign_keys = ON;

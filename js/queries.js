@@ -181,7 +181,6 @@ export function recipeList() {
                loc.name AS location,
                s.name  AS set_name,
                r.set_id,
-               s.set_type,
                CASE WHEN rs.done THEN 'done' ELSE 'wanted' END AS state,
                COUNT(sl.recipe_id)                 AS needs,
                COALESCE(SUM(sl.qty), 0)            AS total_qty,
@@ -228,7 +227,7 @@ export function categories() {
                  ORDER BY category`);
 }
 
-/** The sixteen wearable outfits, for Recipes' Outfit menu. */
+/** The sixteen wearable outfits, for the Outfits group in Recipes' Filters menu. */
 export function outfits() {
   return db.all(`SELECT id, name FROM sets WHERE set_type = 'outfit' ORDER BY name`);
 }

@@ -282,7 +282,7 @@ hand.
                           colourway; images/icons/_source/ (not committed)
                           holds them at full size, to cut them again
     database/
-      personal_schema.sql the personal layer's DDL, and the four queries
+      personal_schema.sql the personal layer's tables and views, and the four queries
     js/
       db.js               open sql.js, create the personal tables
       store.js            ledger writes, IndexedDB, export/import, crafting
@@ -828,14 +828,15 @@ every piece in a set crafted, not just started -- and how many legendary
 animals are completed: every vendor recipe made from one crafted, which is
 stricter than Animals done below, where stock held for the rest also counts --
 in as many columns as the
-width allows, a thin rule between each. Below that, **Outfits** lists
+width allows, a thin rule between each. Below that come **Outfits**, **Animals
+done** and **By category**, in that order. **Outfits** lists
 all sixteen by name, each with its pieces crafted out of its four or five and a
 bar, under a *Completed* count of its own; each name opens Recipes on just
 that outfit's pieces, by writing the session's kept Recipes filters as the
-vendor tab and that outfit alone; then **By category**,
-with a bar each -- the categories grouped under the vendor who sells them,
+vendor tab and that outfit alone. **By category** has
+a bar each -- the categories grouped under the vendor who sells them,
 Pearson, Trapper, then Fence, since each category belongs to just one, each
-group headed by its vendor's own count, without a bar, trailed by a rule -- and **Animals done**: the animals
+group headed by its vendor's own count, without a bar, trailed by a rule. **Animals done** lists the animals
 and birds with nothing left to hunt them for. One is done once every Pearson,
 Trapper and Fence recipe made from it is either crafted or covered by what is
 already held where its vendor draws from (the Fence on the Satchel), pooled per
