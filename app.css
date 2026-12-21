@@ -2755,6 +2755,23 @@ button.help-btn:focus-visible {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 6px 32px;
+  /* A rule down the middle of each gap between columns, however many
+     the width makes: every fact draws one in the gap to its left, and
+     the list clips what falls outside its left edge -- the first
+     column's.  The 4px of padding, given back by the margin, keeps a
+     focus ring inside the clip. */
+  overflow: hidden;
+  padding: 4px;
+  margin: -4px;
+}
+.stats .panel-wide .facts > div { position: relative; }
+.stats .panel-wide .facts > div::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: -16px;
+  border-left: 1px solid var(--line);
 }
 /* A value that links out, dressed as the credits' links are. */
 .facts dd a {

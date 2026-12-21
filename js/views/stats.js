@@ -17,6 +17,7 @@ import * as store from '../store.js';
 import { esc, facts, plural, icon, stationIcon, stationColour, money, tallyRow } from '../render.js';
 import { ledgerDialog } from './ledger.js';
 import { helpTip } from '../help.js';
+import { keepFilters } from './toolbar.js';
 
 // recipes.category is mostly stored singular -- "Hat", not "Hats" -- so
 // the Recipes page filter reads as one kind of thing; the things worn
@@ -60,6 +61,12 @@ function generalNote() {
 /** The scoreboard itself, in the tiles Settings uses too. */
 function scoreboard() {
   const s = store.stats();
+  const animals = store.animalsDone();
+  // A legendary is completed once every vendor recipe made from it is
+  // crafted -- stricter than Animals done, which also counts one
+  // whose remaining recipes are covered by what you hold.
+  const legendary = animals.filter((a) => a.legendary);
+  const legendaryDone = legendary.filter((a) => a.made === a.recipes).length;
 
   return `
     <div class="settings stats">
@@ -73,10 +80,13 @@ function scoreboard() {
           ['Recipes crafted', `${s.made}/${s.vendorRecipes}`],
           ['Spent crafting', money(s.spentCents)],
           ['Outfits completed', `${s.outfitsDone} of ${s.outfits}`],
+          ['Legendary animals completed', `${legendaryDone} of ${legendary.length}`],
         ])}</dl>
       </section>
 
-      ${animalsPanel(store.animalsDone())}
+      ${outfitsPanel(store.outfits(), s.outfitsDone)}
+
+      ${animalsPanel(animals)}
 
       <section class="panel panel-wide">
         <h3>By category</h3>
@@ -106,13 +116,14 @@ export function mount(root) {
   // on the scoreboard it brings.
   function update() {
     const had = root.contains(document.activeElement) ? document.activeElement : null;
+    // An outfit's name has no id: it is found again by its outfit.
+    const outfit = had?.dataset.outfit;
     const key = had && (had.id || (had.hasAttribute('data-ledger') && 'ledger'));
     root.innerHTML = store.isPersonal() ? scoreboard() : generalNote();
-    if (key) {
-      const again = key === 'ledger' || key === 'st-personalize'
-        ? root.querySelector('[data-ledger]') : root.querySelector(`#${CSS.escape(key)}`);
-      again?.focus({ preventScroll: true });
-    }
+    const again = outfit ? root.querySelector(`[data-outfit="${CSS.escape(outfit)}"]`)
+      : key === 'ledger' || key === 'st-personalize' ? root.querySelector('[data-ledger]')
+      : key ? root.querySelector(`#${CSS.escape(key)}`) : null;
+    again?.focus({ preventScroll: true });
     ledger.refresh();
   }
 
@@ -120,6 +131,15 @@ export function mount(root) {
   function onClick(event) {
     if (event.target.closest('[data-ledger]')) ledger.open();
     else if (event.target.closest('#st-personalize')) store.setPersonal(true);
+    else {
+      // An outfit's name opens Recipes on just its pieces: the
+      // filters Recipes keeps for the session are set to that alone,
+      // so nothing left from an earlier visit hides one of them.
+      const outfit = event.target.closest('[data-outfit]')?.dataset.outfit;
+      if (!outfit) return;
+      keepFilters('recipes', { kind: 'vendor', outfit });
+      location.hash = '#/recipes';
+    }
   }
   root.addEventListener('click', onClick);
 
@@ -131,6 +151,28 @@ export function mount(root) {
       ledger.destroy();
     },
   };
+}
+
+/**
+ * The sixteen outfits, one tally each: its pieces crafted of all it
+ * has, edged green once every piece is made -- the same rule Overall's
+ * "Outfits completed" counts by.  In By category's grid, so the names
+ * line up in columns.  Each name opens Recipes on that outfit.  `done`
+ * is Overall's own count, so the two never disagree.
+ */
+function outfitsPanel(outfits, done) {
+  return `
+    <section class="panel panel-wide">
+      <h3>Outfits</h3>
+      <div class="stat-group">
+        <p class="demand stat-vendor"
+          ><span class="station">Completed:</span
+          ><span class="qty"><span class="${done ? 'have' : ''}">${done}</span>/${outfits.length}</span></p>
+        <div class="stat-grid">${outfits.map((o) => progressRow(o.name, o.made, o.total,
+          { aria: `${o.made} of ${o.total} pieces crafted for ${o.name}`,
+            opens: ['outfit', o.id] })).join('')}</div>
+      </div>
+    </section>`;
 }
 
 // The animals table's types, as the tally names them.  Fish feed no
@@ -200,9 +242,9 @@ function doneList(caption, group, mark = '') {
 
 /** A made/total tally, with its bar -- the left edge plain until every
  *  one is made, then green, as a done animal's edge is. */
-function progressRow(label, made, total, { aria = '' } = {}) {
+function progressRow(label, made, total, { aria = '', opens = null } = {}) {
   return tallyRow({
-    label, colour: total && made === total ? 'complete' : '',
+    label, opens, colour: total && made === total ? 'complete' : '',
     count: made, total, countClass: made ? 'have' : '',
     aria: aria || `${made} of ${total} crafted for ${label}`,
     pct: total ? Math.round((made / total) * 100) : 0,

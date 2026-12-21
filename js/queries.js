@@ -40,9 +40,8 @@ export function materials({ personal = true } = {}) {
   // to say the material is used at your fire, and what you hold in
   // the Satchel it cooks from.
   const open = personal
-    ? `SUM(CASE WHEN r.repeatable = 0 AND COALESCE(t.state, 'wanted') = 'wanted'
-                THEN ri.qty ELSE 0 END)`
-    : 'SUM(CASE WHEN r.repeatable = 0 THEN ri.qty ELSE 0 END)';
+    ? `SUM(CASE WHEN rs.state = 'wanted' THEN ri.qty ELSE 0 END)`
+    : 'SUM(CASE WHEN rs.vendor THEN ri.qty ELSE 0 END)';
 
   return db.all(`
     SELECT     ing.id               AS ingredient_id,
@@ -58,15 +57,13 @@ export function materials({ personal = true } = {}) {
                loc.id               AS location_id,
                loc.name             AS location,
                ${open}              AS needed,
-               COALESCE(inv.qty, 0) AS have
-    FROM       recipe_ingredients ri
+               ri.have              AS have
+    FROM       recipe_stock ri
     JOIN       recipes      r   ON r.id   = ri.recipe_id
     JOIN       stations     st  ON st.id  = r.station_id
     JOIN       locations    loc ON loc.id = st.location_id
     JOIN       ingredients  ing ON ing.id = ri.ingredient_id
-    LEFT JOIN  targets      t   ON t.recipe_id = r.id
-    LEFT JOIN  inventory    inv ON inv.ingredient_id = ing.id
-                               AND inv.location_id   = st.location_id
+    JOIN       recipe_state rs  ON rs.recipe_id = r.id
     GROUP BY   ing.id, st.id
     ORDER BY   ing.name, st.name
   `);
@@ -85,12 +82,11 @@ export function materialUsage() {
                r.name                      AS recipe,
                ri.qty                      AS qty,
                st.name                     AS station,
-               CASE WHEN r.repeatable THEN 'campfire'
-                    ELSE COALESCE(t.state, 'wanted') END AS state
+               rs.state                    AS state
     FROM       recipe_ingredients ri
-    JOIN       recipes  r  ON r.id  = ri.recipe_id
-    JOIN       stations st ON st.id = r.station_id
-    LEFT JOIN  targets  t  ON t.recipe_id = r.id
+    JOIN       recipes      r  ON r.id  = ri.recipe_id
+    JOIN       stations     st ON st.id = r.station_id
+    JOIN       recipe_state rs ON rs.recipe_id = r.id
     ORDER BY   r.name
   `);
 }
@@ -172,15 +168,9 @@ export function recipeList() {
   // this is the plain per-ingredient count it always was.
   return db.all(`
     WITH slots AS (
-      SELECT     ri.recipe_id,
-                 MAX(ri.qty)                         AS qty,
-                 MAX(COALESCE(inv.qty, 0) >= ri.qty) AS covered
-      FROM       recipe_ingredients ri
-      JOIN       recipes  r  ON r.id  = ri.recipe_id
-      JOIN       stations st ON st.id = r.station_id
-      LEFT JOIN  inventory inv ON inv.ingredient_id = ri.ingredient_id
-                              AND inv.location_id   = st.location_id
-      GROUP BY   ri.recipe_id, ri.slot
+      SELECT     recipe_id, MAX(qty) AS qty, MAX(covered) AS covered
+      FROM       recipe_stock
+      GROUP BY   recipe_id, slot
     )
     SELECT     r.id, r.name, r.category, r.price_cents, r.description,
                r.repeatable, r.link,
@@ -190,8 +180,8 @@ export function recipeList() {
                loc.id   AS location_id,
                loc.name AS location,
                s.name  AS set_name,
-               CASE WHEN r.repeatable THEN 'wanted'
-                    ELSE COALESCE(t.state, 'wanted') END AS state,
+               r.set_id,
+               CASE WHEN rs.done THEN 'done' ELSE 'wanted' END AS state,
                COUNT(sl.recipe_id)                 AS needs,
                COALESCE(SUM(sl.qty), 0)            AS total_qty,
                SUM(sl.covered)                     AS satisfied
@@ -199,7 +189,7 @@ export function recipeList() {
     LEFT JOIN  stations st ON st.id = r.station_id
     LEFT JOIN  locations loc ON loc.id = st.location_id
     LEFT JOIN  sets     s  ON s.id  = r.set_id
-    LEFT JOIN  targets  t  ON t.recipe_id = r.id
+    JOIN       recipe_state rs ON rs.recipe_id = r.id
     LEFT JOIN  slots    sl ON sl.recipe_id = r.id
     GROUP BY   r.id
     ORDER BY   r.name
@@ -219,14 +209,10 @@ export function recipeIngredients() {
                ing.source_type AS source_type,
                ing.quality     AS quality,
                ri.qty          AS qty,
-               COALESCE(inv.qty, 0)           AS have,
-               COALESCE(inv.qty, 0) >= ri.qty AS satisfied
-    FROM       recipe_ingredients ri
-    JOIN       recipes     r   ON r.id   = ri.recipe_id
-    JOIN       stations    st  ON st.id  = r.station_id
+               ri.have         AS have,
+               ri.covered      AS satisfied
+    FROM       recipe_stock ri
     JOIN       ingredients ing ON ing.id = ri.ingredient_id
-    LEFT JOIN  inventory   inv ON inv.ingredient_id = ing.id
-                              AND inv.location_id   = st.location_id
     ORDER BY   ing.name
   `);
 }
@@ -239,6 +225,11 @@ export function categories() {
   return db.all(`SELECT DISTINCT category, repeatable FROM recipes
                  WHERE category IS NOT NULL
                  ORDER BY category`);
+}
+
+/** The sixteen wearable outfits, for the Outfits group in Recipes' Filters menu. */
+export function outfits() {
+  return db.all(`SELECT id, name FROM sets WHERE set_type = 'outfit' ORDER BY name`);
 }
 
 // ------------------------------------------------------------

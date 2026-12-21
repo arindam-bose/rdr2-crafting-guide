@@ -452,26 +452,15 @@ export function stats() {
     spentCents: one(`
       SELECT COALESCE(SUM(r.price_cents), 0) AS n
       FROM   recipes r
-      JOIN   targets t ON t.recipe_id = r.id
-      WHERE  t.state = 'done' AND r.repeatable = 0`),
-    // Denominator and numerator share the same population -- outfit sets
-    // with at least one vendor recipe -- so a set with none yet (or only
-    // a campfire recipe, which is never marked done) can't sit forever
-    // out of reach of 100%.
-    outfits: one(`
-      SELECT COUNT(DISTINCT s.id) AS n
-      FROM   sets s
-      JOIN   recipes r ON r.set_id = s.id
-      WHERE  s.set_type = 'outfit' AND r.repeatable = 0`),
-    outfitsDone: one(`
-      SELECT COUNT(*) AS n FROM (
-        SELECT   s.id
-        FROM     sets s
-        JOIN     recipes r ON r.set_id = s.id AND r.repeatable = 0
-        LEFT JOIN targets t ON t.recipe_id = r.id
-        WHERE    s.set_type = 'outfit'
-        GROUP BY s.id
-        HAVING   MIN(COALESCE(t.state, 'wanted') = 'done') = 1)`),
+      JOIN   recipe_state rs ON rs.recipe_id = r.id
+      WHERE  rs.done`),
+    // Denominator and numerator share the same population -- set_progress
+    // has a row only for an outfit with a vendor recipe -- so a set with
+    // none yet (or only a campfire recipe, which is never marked done)
+    // can't sit forever out of reach of 100%.
+    outfits: one("SELECT COUNT(*) AS n FROM set_progress WHERE set_type = 'outfit'"),
+    outfitsDone: one(`SELECT COUNT(*) AS n FROM set_progress
+                      WHERE set_type = 'outfit' AND made = total`),
     // Each category is sold by one vendor, so the vendor rides along
     // for Stats to group them under.
     byCategory: db.all(`
@@ -479,11 +468,11 @@ export function stats() {
                  st.id                                             AS station_id,
                  st.name                                           AS station,
                  COUNT(*)                                          AS total,
-                 SUM(CASE WHEN t.state = 'done' THEN 1 ELSE 0 END) AS made
+                 SUM(rs.done)                                      AS made
       FROM       recipes r
       JOIN       stations st ON st.id = r.station_id
-      LEFT JOIN  targets t ON t.recipe_id = r.id
-      WHERE      r.repeatable = 0 AND r.category IS NOT NULL
+      JOIN       recipe_state rs ON rs.recipe_id = r.id
+      WHERE      rs.vendor AND r.category IS NOT NULL
       GROUP BY   st.id, r.category
       ORDER BY   r.category`),
     byVendor: db.all(`
@@ -491,61 +480,40 @@ export function stats() {
                  st.name                                           AS station,
                  st.color                                          AS color,
                  COUNT(*)                                          AS total,
-                 SUM(CASE WHEN t.state = 'done' THEN 1 ELSE 0 END) AS made
+                 SUM(rs.done)                                      AS made
       FROM       recipes r
       JOIN       stations st ON st.id = r.station_id
-      LEFT JOIN  targets t ON t.recipe_id = r.id
-      WHERE      r.repeatable = 0
+      JOIN       recipe_state rs ON rs.recipe_id = r.id
+      WHERE      rs.vendor
       GROUP BY   st.id`),
   };
 }
 
 /**
- * The animals Stats lists as done -- apart from stats(), which the
- * ledger, import and erase read just for a count, since this one
- * pools stock for every material a vendor wants.
+ * Every wearable outfit, with how many of its pieces are crafted: the
+ * Stats page's Outfits tile.  The same population as stats()' outfit
+ * count -- outfit sets, one-time vendor recipes only -- so the rows
+ * complete here add up to its "Outfits completed".
+ */
+export function outfits() {
+  return db.all(`
+    SELECT   set_id AS id, name, total, made
+    FROM     set_progress
+    WHERE    set_type = 'outfit'
+    ORDER BY name`);
+}
+
+/**
+ * The animals Stats lists as done: the animal_hunts view, which says
+ * what "done" means.  Apart from stats(), which the ledger, import
+ * and erase read just for a count, since this one pools stock for
+ * every material a vendor wants.
  */
 export function animalsDone() {
-  // Every animal some vendor recipe needs, split in two where it has
-  // a legendary as well -- the Legendary Wolf is a different hunt from
-  // a wolf -- and whether each is done: nothing left to hunt it for.
-  // That is every Pearson, Trapper and Fence recipe made from it
-  // either crafted or covered by what is already held where its vendor
-  // draws from (the Fence on the Satchel), pooled per material and
-  // place, so two recipes at one vendor cannot both count the same
-  // pelt.  No material a vendor wants comes from more than one animal,
-  // so none is counted against an animal another could have supplied.
   return db.all(`
-    WITH uses AS (
-      SELECT   a.id AS id, a.name AS name, a.type AS type,
-               COALESCE(i.quality = 'Legendary', 0)        AS legendary,
-               ri.ingredient_id AS ingredient_id, ri.qty AS qty,
-               r.id AS recipe_id, st.location_id AS location_id,
-               COALESCE(t.state, 'wanted') = 'done'        AS made
-      FROM     animals a
-      JOIN     ingredient_animals ia ON ia.animal_id = a.id
-      JOIN     ingredients i         ON i.id = ia.ingredient_id
-      JOIN     recipe_ingredients ri ON ri.ingredient_id = i.id
-      JOIN     recipes r             ON r.id = ri.recipe_id AND r.repeatable = 0
-      JOIN     stations st           ON st.id = r.station_id
-      LEFT JOIN targets t            ON t.recipe_id = r.id
-    ),
-    wants AS (
-      SELECT   u.id, u.legendary,
-               SUM(CASE WHEN u.made THEN 0 ELSE u.qty END) <= COALESCE(MAX(inv.qty), 0) AS covered
-      FROM     uses u
-      LEFT JOIN inventory inv ON inv.ingredient_id = u.ingredient_id
-                             AND inv.location_id   = u.location_id
-      GROUP BY u.id, u.legendary, u.ingredient_id, u.location_id
-    )
-    SELECT   u.id, u.name, u.type, u.legendary,
-             COUNT(DISTINCT u.recipe_id)                          AS recipes,
-             COUNT(DISTINCT CASE WHEN u.made THEN u.recipe_id END) AS made,
-             (SELECT MIN(w.covered) FROM wants w
-              WHERE  w.id = u.id AND w.legendary = u.legendary)   AS done
-    FROM     uses u
-    GROUP BY u.id, u.legendary
-    ORDER BY u.name`);
+    SELECT   animal_id AS id, name, type, legendary, recipes, made, done
+    FROM     animal_hunts
+    ORDER BY name, legendary`);
 }
 
 /**

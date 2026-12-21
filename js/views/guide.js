@@ -114,7 +114,8 @@ const HOW_TO = `
       <p><strong>Stats</strong>, under <strong>More</strong>, shows
         your progress in Personalize. On it,
         <strong>Ledger entries</strong> opens the full history of everything
-        you have logged.</p>
+        you have logged, and an outfit's name opens its pieces on
+        <strong>Recipes</strong>.</p>
     </div>`)}`;
 
 /** A dialog of fixed words.  Returns { open, destroy }, like the ledger's. */

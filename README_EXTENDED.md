@@ -105,6 +105,27 @@ so the page never shows a change the next load would not find.
 Demand is per **station**, stock is per **location** — the Fence sells from its
 own counter but draws on your Satchel.
 
+What is derived from the two is said once, as views beside the tables, and the
+queries read those rather than working it out again each time. Views store
+nothing, so a backup is still just the ledger and the targets:
+
+- `inventory` — the current stock, per material and location; `inventory_totals`
+  the same ledger as lifetime totals (gathered, received, used crafting).
+- `recipe_state` — every recipe's state: `wanted` or `done` for a vendor recipe
+  (absent from `targets` means wanted), `campfire` for one made at your fire,
+  which has no state; with `vendor` and `done` flags, since every count of
+  "crafted" is over the 165 vendor recipes alone.
+- `recipe_stock` — every ingredient of every recipe beside what is held where
+  that recipe draws from (`have`) and whether that is enough (`covered`): the
+  recipe to station to location to stock walk, done once.
+- `set_progress` — each set (outfit, vendor collection, camp area) with its
+  vendor pieces, `total` and `made`; complete when the two are equal. Stats'
+  outfit counts and its Outfits tile read it.
+- `animal_hunts` — every animal a vendor recipe needs, a legendary apart from
+  the plain animal, with its `recipes`, how many are `made`, and `done`: each
+  either crafted or covered by stock where its vendor draws from. Stats' Animals
+  done and its legendary count read it.
+
 ## Running it
 
 Any static server, from the repository root:
@@ -261,7 +282,7 @@ hand.
                           colourway; images/icons/_source/ (not committed)
                           holds them at full size, to cut them again
     database/
-      personal_schema.sql the personal layer's DDL, and the four queries
+      personal_schema.sql the personal layer's tables and views, and the four queries
     js/
       db.js               open sql.js, create the personal tables
       store.js            ledger writes, IndexedDB, export/import, crafting
@@ -691,6 +712,13 @@ the category and the chips at once; the sort and the tab stay. The category
 dropdown offers only the categories the other filters leave, and a vendor or
 progress chip that leaves the chosen category empty lets it go back to Every
 category (a search does not: a half-typed word should not lose it).
+On Recipes' vendor tab the same dropdown also holds the sixteen outfits,
+under an *Outfits* heading after the categories (*Categories*), narrowing the
+list to that outfit's pieces. One menu, one pick: an outfit is chosen instead
+of a category, not as well. The outfits follow the categories' rule -- only
+those with a piece the other filters leave are offered, and a chip that leaves
+the chosen one empty lets it go -- and, like a category, an outfit is dropped
+on the way to the Campfire tab, which has none.
 A group that wraps to the start of a line drops its rule there: CSS cannot see
 a wrap, so `toolbar.wireRules` marks it `.line-start`, measuring with every
 rule showing so a group cannot flicker between the two.
@@ -722,7 +750,7 @@ nearly always want, and the choice is remembered per screen.
 
 The filters are remembered too, but only for the session: the search text,
 the tab, the vendor and progress chips and the category on Materials and
-Recipes, and the search and category on Inventory, are kept in
+Recipes, the outfit on Recipes, and the search and category on Inventory, are kept in
 `sessionStorage`, so going to another page and coming back finds each list as
 it was left. They last as long as the browser tab does, and no backup carries
 them: a sort is how you like a list, a filter is what you were looking for just
@@ -796,10 +824,19 @@ and offers **Turn on Personalize** -- no account or sign-in, the same switch as
 the masthead's. It shows materials
 held, recipes crafted against the 165 that can be, money
 spent crafting, and how many of the sixteen wearable outfits are complete —
-every piece in a set crafted, not just started. Below that, **By category**,
-with a bar each -- the categories grouped under the vendor who sells them,
+every piece in a set crafted, not just started -- and how many legendary
+animals are completed: every vendor recipe made from one crafted, which is
+stricter than Animals done below, where stock held for the rest also counts --
+in as many columns as the
+width allows, a thin rule between each. Below that come **Outfits**, **Animals
+done** and **By category**, in that order. **Outfits** lists
+all sixteen by name, each with its pieces crafted out of its four or five and a
+bar, under a *Completed* count of its own; each name opens Recipes on just
+that outfit's pieces, by writing the session's kept Recipes filters as the
+vendor tab and that outfit alone. **By category** has
+a bar each -- the categories grouped under the vendor who sells them,
 Pearson, Trapper, then Fence, since each category belongs to just one, each
-group headed by its vendor's own count, without a bar, trailed by a rule -- and **Animals done**: the animals
+group headed by its vendor's own count, without a bar, trailed by a rule. **Animals done** lists the animals
 and birds with nothing left to hunt them for. One is done once every Pearson,
 Trapper and Fence recipe made from it is either crafted or covered by what is
 already held where its vendor draws from (the Fence on the Satchel), pooled per

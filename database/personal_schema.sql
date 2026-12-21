@@ -5,7 +5,10 @@
 -- runs this file in the same sql.js connection as the read-only
 -- reference database, so the queries below join across both
 -- without an ATTACH.  Only the DDL runs: the queries are
--- comments, kept as the reference for js/queries.js.
+-- comments, the four shapes the layer was designed around.  The
+-- live ones, in js/queries.js and js/store.js, read the views
+-- below (recipe_state, recipe_stock, ...) rather than joining
+-- targets and inventory afresh each time.
 -- ============================================================
 
 PRAGMA foreign_keys = ON;
@@ -85,6 +88,113 @@ CREATE TABLE targets (
                 CHECK (state IN ('wanted','done')),
     updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ------------------------------------------------------------
+-- Every recipe's state, said once.  Read this rather than joining
+-- `targets`: a vendor recipe absent from it is 'wanted', and a
+-- campfire recipe -- made as often as you like, never ticked off --
+-- has no state to track, so it reads 'campfire'.
+--
+--   vendor  1 for the one-time Pearson, Trapper and Fence recipes,
+--           the only ones any count of "crafted" is over
+--   done    1 for a vendor recipe crafted, 0 for anything else
+-- ------------------------------------------------------------
+CREATE VIEW recipe_state AS
+    SELECT    r.id                                  AS recipe_id,
+              r.repeatable = 0                      AS vendor,
+              CASE WHEN r.repeatable THEN 'campfire'
+                   ELSE COALESCE(t.state, 'wanted') END AS state,
+              r.repeatable = 0
+                AND COALESCE(t.state, 'wanted') = 'done' AS done
+    FROM      recipes r
+    LEFT JOIN targets t ON t.recipe_id = r.id;
+
+-- ------------------------------------------------------------
+-- Every ingredient of every recipe, beside what you hold of it
+-- where that recipe is made from: the station's own stock, or
+-- the Satchel for the Fence and the campfire.  Read this rather
+-- than walking recipe -> station -> location -> inventory again.
+--
+--   have     what is held there, 0 when none
+--   covered  1 when that is enough for this recipe alone
+--
+-- Rows sharing a recipe and a slot are alternatives: any one of
+-- them fills the slot.
+-- ------------------------------------------------------------
+CREATE VIEW recipe_stock AS
+    SELECT    ri.recipe_id,
+              ri.slot,
+              ri.ingredient_id,
+              ri.qty,
+              st.location_id,
+              COALESCE(inv.qty, 0)           AS have,
+              COALESCE(inv.qty, 0) >= ri.qty AS covered
+    FROM      recipe_ingredients ri
+    JOIN      recipes   r   ON r.id  = ri.recipe_id
+    JOIN      stations  st  ON st.id = r.station_id
+    LEFT JOIN inventory inv ON inv.ingredient_id = ri.ingredient_id
+                           AND inv.location_id   = st.location_id;
+
+-- ------------------------------------------------------------
+-- Each set's pieces, and how many are crafted: the outfits, the
+-- vendors' collections, the camp areas.  Over vendor recipes
+-- only, so a set is complete when made = total -- a set with no
+-- vendor recipe has nothing to complete, and no row.
+-- ------------------------------------------------------------
+CREATE VIEW set_progress AS
+    SELECT    s.id         AS set_id,
+              s.name       AS name,
+              s.set_type   AS set_type,
+              COUNT(*)     AS total,
+              SUM(rs.done) AS made
+    FROM      sets s
+    JOIN      recipes      r  ON r.set_id     = s.id
+    JOIN      recipe_state rs ON rs.recipe_id = r.id AND rs.vendor
+    GROUP BY  s.id;
+
+-- ------------------------------------------------------------
+-- Every animal some vendor recipe needs, and whether you are done
+-- hunting it: nothing left to hunt it for.  Split in two where it
+-- has a legendary as well -- the Legendary Wolf is a different hunt
+-- from a wolf -- by whether the material is stamped Legendary.
+--
+--   recipes  the Pearson, Trapper and Fence recipes made from it
+--   made     how many of those are crafted
+--   done     1 when every one is crafted or covered by what is
+--            already held where its vendor draws from (the Fence
+--            on the Satchel); made = recipes is "all crafted"
+--
+-- Stock is pooled per material and place, so two recipes at one
+-- vendor cannot both count the same pelt.  No material a vendor
+-- wants comes from more than one animal, so none is counted against
+-- an animal another could have supplied.
+-- ------------------------------------------------------------
+CREATE VIEW animal_hunts AS
+    WITH uses AS (
+        SELECT   a.id, a.name, a.type,
+                 COALESCE(i.quality = 'Legendary', 0) AS legendary,
+                 rk.ingredient_id, rk.location_id, rk.qty, rk.have,
+                 rk.recipe_id, rs.done AS made
+        FROM     animals a
+        JOIN     ingredient_animals ia ON ia.animal_id = a.id
+        JOIN     ingredients        i  ON i.id = ia.ingredient_id
+        JOIN     recipe_stock       rk ON rk.ingredient_id = i.id
+        JOIN     recipe_state       rs ON rs.recipe_id = rk.recipe_id AND rs.vendor
+    ),
+    wants AS (
+        SELECT   id, legendary,
+                 SUM(CASE WHEN made THEN 0 ELSE qty END) <= MAX(have) AS covered
+        FROM     uses
+        GROUP BY id, legendary, ingredient_id, location_id
+    )
+    SELECT   u.id                                                  AS animal_id,
+             u.name, u.type, u.legendary,
+             COUNT(DISTINCT u.recipe_id)                           AS recipes,
+             COUNT(DISTINCT CASE WHEN u.made THEN u.recipe_id END) AS made,
+             (SELECT MIN(w.covered) FROM wants w
+              WHERE  w.id = u.id AND w.legendary = u.legendary)    AS done
+    FROM     uses u
+    GROUP BY u.id, u.legendary;
 
 
 -- ============================================================

@@ -61,6 +61,7 @@ const SORTS = {
 export function mount(root) {
   const stations = queries.stations();
   const categories = queries.categories();
+  const outfits = queries.outfits();
 
   // What this list was narrowed to earlier in the session, if anything.
   // A category has to belong to the kept tab: the two share none.
@@ -69,8 +70,9 @@ export function mount(root) {
     category: (v) => typeof v === 'string',
     show: (v) => ['all', 'ready', 'done'].includes(v),
     kind: (v) => KINDS.some((k) => k.id === v),
+    outfit: (v) => v === '' || outfits.some((o) => o.id === v),
   });
-  const state = { search: '', station: null, category: '', show: 'all',
+  const state = { search: '', station: null, category: '', outfit: '', show: 'all',
                   kind: KINDS[0].id, shown: PAGE,
                   ...kept,
                   ...toolbar.restoreSort('recipes', SORTS,
@@ -115,6 +117,10 @@ export function mount(root) {
   const stationChips = root.querySelector('#r-stations');
   const allChips = root.querySelector('#r-all');
   const categorySelect = root.querySelector('#r-category');
+  // The outfits share the category menu, under a heading of their own
+  // on the vendor tab: picking one is picking it instead of a category.
+  const outfitOptions = outfits.map((o) => ({ value: o.id, label: o.name }));
+  const outfitIds = new Set(outfits.map((o) => o.id));
   const kindTabs = root.querySelector('#r-kinds');
   const pagerBox = root.querySelector('#r-pager');
   const dirButton = root.querySelector('#r-dir');
@@ -134,6 +140,7 @@ export function mount(root) {
   const clearButton = root.querySelector('#r-clear');
   toolbar.wireClearFilters(clearButton, searchInput, () => {
     state.category = '';
+    state.outfit = '';
     state.station = null;
     state.show = 'all';
   });
@@ -153,14 +160,18 @@ export function mount(root) {
   let chipsChanged = false;
 
   categorySelect.addEventListener('change', (event) => {
-    state.category = event.target.value;
+    const picked = event.target.value;
+    state.outfit = outfitIds.has(picked) ? picked : '';
+    state.category = state.outfit ? '' : picked;
     refilter();
   });
 
   // The two kinds share no category, so a category chosen on one tab
-  // is dropped on the way to the other.
+  // is dropped on the way to the other -- and an outfit, which only
+  // the vendor tab has.
   toolbar.wireTabs(kindTabs, 'kind', state, () => {
     state.category = '';
+    state.outfit = '';
     refilter();
   });
 
@@ -209,8 +220,8 @@ export function mount(root) {
 
   function update() {
     toolbar.keepFilters('recipes', { query: searchInput.value, station: state.station,
-                                     category: state.category, show: state.show,
-                                     kind: state.kind });
+                                     category: state.category, outfit: state.outfit,
+                                     show: state.show, kind: state.kind });
     const personal = store.isPersonal();
     const vendor = state.kind === 'vendor';
 
@@ -220,7 +231,7 @@ export function mount(root) {
     paintChips();
     // The chips only narrow where they show: vendor recipes, and the
     // state chips in Personalize only.
-    clearButton.hidden = !(state.search || state.category
+    clearButton.hidden = !(state.search || state.category || state.outfit
                            || (vendor && state.station)
                            || (personal && vendor && state.show !== 'all'));
     markRules();
@@ -237,13 +248,19 @@ export function mount(root) {
     // Every filter but the category, in one pass: the categories on
     // offer are what that lets through on this tab, and the matches
     // are the same list narrowed to the one chosen.
+    // The outfits on offer are the same: those with a piece among them.
     const loose = all.filter((r) => matches(r, state, personal, plantNames));
-    const present = new Set(loose.filter((r) => kindOf(r) === state.kind).map((r) => r.category));
+    const here = loose.filter((r) => kindOf(r) === state.kind);
+    const present = new Set(here.map((r) => r.category));
+    const presentOutfits = new Set(here.map((r) => r.set_id));
     if (chipsChanged && state.category && !present.has(state.category)) state.category = '';
+    if (chipsChanged && state.outfit && !presentOutfits.has(state.outfit)) state.outfit = '';
     chipsChanged = false;
-    toolbar.fillCategories(categorySelect, categoryOptions[state.kind], present, state.category);
-    const matched = state.category
-      ? loose.filter((r) => r.category === state.category)
+    toolbar.fillCategories(categorySelect, categoryOptions[state.kind], present,
+      state.outfit || state.category,
+      vendor ? { label: 'Outfits', options: outfitOptions, present: presentOutfits } : null);
+    const matched = state.category ? loose.filter((r) => r.category === state.category)
+      : state.outfit ? loose.filter((r) => r.set_id === state.outfit)
       : loose;
 
     const counts = toolbar.countTabs(kindTabs, 'kind', KINDS, matched, kindOf);
@@ -335,8 +352,9 @@ function groupBy(rows, key) {
 }
 
 /**
- * Everything but the tab and the category: the tabs count what matches
- * on each side, and update() offers and narrows by the category.
+ * Everything but the tab and the category or outfit: the tabs count
+ * what matches on each side, and update() offers and narrows by the
+ * category or outfit.
  * The vendor chips and the progress chips are hidden on the campfire
  * tab, so they only ever narrow vendor recipes.
  */
