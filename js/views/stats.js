@@ -195,7 +195,7 @@ function outfitsPanel(outfits, done) {
 // vendor recipe, so they never show; listed anyway, in case one does.
 // Legendaries are a tally of their own, whatever their type, and
 // come first, as their list does.
-const ANIMAL_KINDS = [['animal', 'Animals'], ['bird', 'Birds'], ['fish', 'Fish']];
+const ANIMAL_KINDS = [['animal', 'Perfect Animals'], ['bird', 'Birds'], ['fish', 'Fish']];
 
 /**
  * The animals you are done hunting: every Pearson, Trapper and Fence
@@ -212,7 +212,7 @@ function animalsPanel(animals) {
     { aria: `${group.filter((a) => a.done).length} of ${group.length} ${label.toLowerCase()} done` });
 
   const tallies = [
-    legendary.length ? tally('Legendary', legendary) : '',
+    legendary.length ? tally('Legendary Animals', legendary) : '',
     ...ANIMAL_KINDS.map(([type, label]) => {
       const kind = plain.filter((a) => a.type === type);
       return kind.length ? tally(label, kind) : '';
@@ -232,7 +232,7 @@ function animalsPanel(animals) {
       <div class="stat-grid">${tallies}</div>
       ${doneList('Legendary animals', legendary,
         '<span class="stars stars-legendary" aria-hidden="true"></span>')}
-      ${doneList('Animals and birds', plain)}
+      ${doneList('Perfect animals and birds', plain)}
     </section>`;
 }
 
