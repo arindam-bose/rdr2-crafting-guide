@@ -691,12 +691,13 @@ the category and the chips at once; the sort and the tab stay. The category
 dropdown offers only the categories the other filters leave, and a vendor or
 progress chip that leaves the chosen category empty lets it go back to Every
 category (a search does not: a half-typed word should not lose it).
-On Recipes' vendor tab a second dropdown sits beside the category: **Every
-outfit**, or one of the sixteen, narrowing the list to that outfit's pieces.
-It works like a vendor chip -- it narrows only vendor recipes, hides on the
-Campfire tab, counts towards Clear, and lets go of a category the outfit has
-no piece in -- but always offers all sixteen. On a phone the two dropdowns
-share the row and shorten to fit.
+On Recipes' vendor tab the same dropdown also holds the sixteen outfits,
+under an *Outfits* heading after the categories (*Categories*), narrowing the
+list to that outfit's pieces. One menu, one pick: an outfit is chosen instead
+of a category, not as well. The outfits follow the categories' rule -- only
+those with a piece the other filters leave are offered, and a chip that leaves
+the chosen one empty lets it go -- and, like a category, an outfit is dropped
+on the way to the Campfire tab, which has none.
 A group that wraps to the start of a line drops its rule there: CSS cannot see
 a wrap, so `toolbar.wireRules` marks it `.line-start`, measuring with every
 rule showing so a group cannot flicker between the two.

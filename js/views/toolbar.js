@@ -45,14 +45,12 @@ export function clearFilters(id) {
 /**
  * The category dropdown, under the word that heads the filters.  Its
  * options are filled later, by fillCategories, from what the other
- * filters leave.  `outfit`, on Recipes, is the id of a second menu
- * beside it, for one outfit's pieces; the page fills that one too.
+ * filters leave.
  */
-export function categoryFilter(id, { outfit = '' } = {}) {
+export function categoryFilter(id) {
   return `
     <div class="filter">Filters
       <select class="select" id="${esc(id)}" aria-label="Category"></select>
-      ${outfit ? `<select class="select" id="${esc(outfit)}" aria-label="Outfit"></select>` : ''}
     </div>`;
 }
 
@@ -359,14 +357,25 @@ export const qualityRank = (m) => QUALITY_RANK[m.quality] ?? 2;
  * it, so the select never quietly reads "Every category" while still
  * filtering.  Rebuilt only when the list changes, so an open select is
  * not torn down under the finger by a store change.
+ *
+ * `group`, on Recipes, is a second set of picks in the same menu --
+ * { label, options, present }, its outfits -- under a heading of its
+ * own after the categories, kept by the same rule.  One menu, one
+ * pick: `current` is whichever of the two is chosen.
  */
-export function fillCategories(select, options, present, current) {
-  const shown = options.filter((o) => present.has(o.value) || o.value === current);
-  const key = shown.map((o) => o.value).join('\n');
+export function fillCategories(select, options, present, current, group = null) {
+  const keep = (list, has) => list.filter((o) => has.has(o.value) || o.value === current);
+  const shown = keep(options, present);
+  const more = group ? keep(group.options, group.present) : [];
+  const key = [...shown, ...more].map((o) => o.value).join('\n');
   if (select.dataset.key !== key) {
     select.dataset.key = key;
-    select.innerHTML = `<option value="">Every category</option>${shown
-      .map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}`;
+    const list = (opts) => opts
+      .map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+    select.innerHTML = `<option value="">Every category</option>${more.length
+      ? `<optgroup label="Categories">${list(shown)}</optgroup>
+         <optgroup label="${esc(group.label)}">${list(more)}</optgroup>`
+      : list(shown)}`;
   }
   select.value = current;
 }
