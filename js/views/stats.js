@@ -61,6 +61,12 @@ function generalNote() {
 /** The scoreboard itself, in the tiles Settings uses too. */
 function scoreboard() {
   const s = store.stats();
+  const animals = store.animalsDone();
+  // A legendary is completed once every vendor recipe made from it is
+  // crafted -- stricter than Animals done, which also counts one
+  // whose remaining recipes are covered by what you hold.
+  const legendary = animals.filter((a) => a.legendary);
+  const legendaryDone = legendary.filter((a) => a.made === a.recipes).length;
 
   return `
     <div class="settings stats">
@@ -74,12 +80,13 @@ function scoreboard() {
           ['Recipes crafted', `${s.made}/${s.vendorRecipes}`],
           ['Spent crafting', money(s.spentCents)],
           ['Outfits completed', `${s.outfitsDone} of ${s.outfits}`],
+          ['Legendary animals completed', `${legendaryDone} of ${legendary.length}`],
         ])}</dl>
       </section>
 
       ${outfitsPanel(store.outfits())}
 
-      ${animalsPanel(store.animalsDone())}
+      ${animalsPanel(animals)}
 
       <section class="panel panel-wide">
         <h3>By category</h3>

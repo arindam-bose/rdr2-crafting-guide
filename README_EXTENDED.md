@@ -803,7 +803,10 @@ and offers **Turn on Personalize** -- no account or sign-in, the same switch as
 the masthead's. It shows materials
 held, recipes crafted against the 165 that can be, money
 spent crafting, and how many of the sixteen wearable outfits are complete —
-every piece in a set crafted, not just started -- in as many columns as the
+every piece in a set crafted, not just started -- and how many legendary
+animals are completed: every vendor recipe made from one crafted, which is
+stricter than Animals done below, where stock held for the rest also counts --
+in as many columns as the
 width allows, a thin rule between each. Below that, **Outfits** lists
 all sixteen by name, each with its pieces crafted out of its four or five and a
 bar, under a *Completed* count of its own; each name opens Recipes on just
