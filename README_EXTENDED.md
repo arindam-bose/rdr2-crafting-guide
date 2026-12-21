@@ -125,6 +125,10 @@ nothing, so a backup is still just the ledger and the targets:
   the plain animal, with its `recipes`, how many are `made`, and `done`: each
   either crafted or covered by stock where its vendor draws from. Stats' Animals
   done and its legendary count read it.
+- `vendor_needs` — every material each vendor's recipes take, crafted or not,
+  with its `total`, what crafted recipes `used`, what is held (`have`) and how
+  much is `covered`: used plus as much of the rest as is held. Stats' Materials
+  needed reads it.
 
 ## Running it
 
@@ -828,8 +832,8 @@ every piece in a set crafted, not just started -- and how many legendary
 animals are completed: every vendor recipe made from one crafted, which is
 stricter than Animals done below, where stock held for the rest also counts --
 in as many columns as the
-width allows, a thin rule between each. Below that come **Outfits**, **Animals
-done** and **By category**, in that order. **Outfits** lists
+width allows, a thin rule between each. Below that come **Animals done**, **By
+category**, **Outfits** and **Materials needed**, in that order. **Outfits** lists
 all sixteen by name, each with its pieces crafted out of its four or five and a
 bar, under a *Completed* count of its own; each name opens Recipes on just
 that outfit's pieces, by writing the session's kept Recipes filters as the
@@ -856,6 +860,20 @@ no crafted/not-crafted state to tally (see Two layers, above), so it sits
 outside every number on this page. Categories are stored singular (`Boot`,
 not `Boots`) so the Recipes filter reads as one kind of thing; this page
 pluralises them back on the way out, since a tally is a count of several.
+
+**Materials needed** is the shortlist: every material it takes to craft every
+Pearson, Trapper and Fence recipe -- 109 materials, 369 pieces -- the kind of
+list players keep by hand, derived from the recipes so it never drifts from
+them. It counts the full total whatever is crafted: a crafted recipe's
+materials count as covered, and the rest are covered by what is held where that
+vendor draws from (the Fence on the Satchel), pooled per material so two
+recipes cannot both count one pelt. An *All vendors* tally heads it, then a fold
+per vendor, closed at first, its count on the fold in its colour; which are open
+is kept for the visit, across repaints. Inside, the materials are grouped as a
+hunt goes -- Perfect, Feathers, Legendary, Other animal parts, Misc. items -- the
+caption naming the quality so a row says Rat Pelt, not Perfect Rat Pelt. A row
+is its name and covered/total, no bar, edged green once all of it is covered.
+The `vendor_needs` view says what covered means.
 
 The ledger opens as a dialog from the *Ledger entries* count in Stats — it is
 the one thing here that grows without limit, and a page that is mostly history

@@ -1251,6 +1251,37 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 }
 .done-row.held { border-left-color: var(--line); }
 
+/* Materials needed: a fold per vendor, its count on the fold -- By
+   category's vendor row, with a chevron that turns as it opens and
+   how many materials it holds.  Inside, a row per material: name and
+   count, no bar, edged green once all of it is covered. */
+.need-fold { margin-top: 12px; }
+.need-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  margin: 0;
+}
+.need-fold > summary::-webkit-details-marker { display: none; }
+.need-fold > summary::before {
+  content: '';
+  width: .45em;
+  height: .45em;
+  margin: 0 2px 0 -2px;
+  border-right: 2px solid var(--ink-dim);
+  border-bottom: 2px solid var(--ink-dim);
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+.need-fold[open] > summary::before { transform: rotate(45deg); }
+.need-fold[open] > summary { margin-bottom: 4px; }
+.need-fold .need-count { color: var(--ink-faint); font-size: .78rem; }
+.need-fold .stat-group { margin-top: 10px; }
+.demand.need-row { grid-template-columns: 1fr auto; }
+@media (prefers-reduced-motion: reduce) {
+  .need-fold > summary::before { transition: none; }
+}
+
 .demand {
   display: grid;
   grid-template-columns: auto 1fr auto;

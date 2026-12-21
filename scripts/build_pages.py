@@ -206,10 +206,16 @@ def buff_line(line):
 # one of them is "a pair of boots", never "a boots".
 PAIRS = {'boots', 'chaps', 'gloves'}
 
+# The categories that take no "a": one of them is "a piece of camp
+# decor", never "a camp decor".
+PIECES = {'camp decor'}
+
 
 def a_or_an(word):
     if word.lower() in PAIRS:
         return f'a pair of {word}'
+    if word.lower() in PIECES:
+        return f'a piece of {word}'
     return f'{"an" if word[:1].lower() in "aeiou" else "a"} {word}'
 
 

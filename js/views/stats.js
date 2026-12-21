@@ -24,11 +24,13 @@ import { keepFilters } from './toolbar.js';
 // as a pair (Boots, Chaps, Gloves) are the exception.  A tally here is
 // a count of several, so this page pluralises on the way out instead;
 // irregular ones (a word ending in a consonant then "y") are listed,
+// and so is one with no plural (Camp Decor stays Camp Decor);
 // everything else just takes an "s".  A category already plural (Boots,
 // or a campfire one such as "Hunting Accessories") is left alone rather
 // than doubled up.
 const CATEGORY_PLURAL = {
   Accessory: 'Accessories',
+  Decor: 'Decor',
 };
 
 // By category's vendors, in the order the game's camp leads you to them;
@@ -84,8 +86,6 @@ function scoreboard() {
         ])}</dl>
       </section>
 
-      ${outfitsPanel(store.outfits(), s.outfitsDone)}
-
       ${animalsPanel(animals)}
 
       <section class="panel panel-wide">
@@ -104,6 +104,10 @@ function scoreboard() {
             </div>`;
         }).join('')}
       </section>
+
+      ${outfitsPanel(store.outfits(), s.outfitsDone)}
+
+      ${needsPanel(store.materialsNeeded(), s.byVendor)}
     </div>`;
 }
 
@@ -127,6 +131,17 @@ export function mount(root) {
     ledger.refresh();
   }
 
+  // A vendor's shortlist folds; which are open is kept here, since
+  // every repaint draws the page afresh.  'toggle' does not bubble,
+  // so it is caught on the way down.
+  function onToggle(event) {
+    const id = event.target.dataset?.needs;
+    if (!id) return;
+    if (event.target.open) openNeeds.add(id);
+    else openNeeds.delete(id);
+  }
+  root.addEventListener('toggle', onToggle, true);
+
   // One listener on the root, which outlives every repaint.
   function onClick(event) {
     if (event.target.closest('[data-ledger]')) ledger.open();
@@ -148,6 +163,7 @@ export function mount(root) {
     update,
     destroy() {
       root.removeEventListener('click', onClick);
+      root.removeEventListener('toggle', onToggle, true);
       ledger.destroy();
     },
   };
@@ -249,4 +265,83 @@ function progressRow(label, made, total, { aria = '', opens = null } = {}) {
     aria: aria || `${made} of ${total} crafted for ${label}`,
     pct: total ? Math.round((made / total) * 100) : 0,
   });
+}
+
+// The vendors whose shortlist is open, by station id: for the visit,
+// across repaints and trips to other pages.
+const openNeeds = new Set();
+
+// A shortlist's groups, in the order a hunt goes: what is caught
+// perfect, what any bird of its kind gives, the legendaries, then the
+// rest of an animal and what is bought or found.  The caption names
+// the quality, so a row drops it: Rat Pelt under Perfect.
+const NEED_GROUPS = [
+  { caption: 'Perfect', mark: 'perfect', test: (m) => m.quality === 'Perfect' },
+  { caption: 'Feathers', test: (m) => m.body_part === 'Feather' },
+  { caption: 'Legendary', mark: 'legendary', test: (m) => m.quality === 'Legendary' },
+  { caption: 'Other animal parts', test: (m) => m.source_type === 'animal' },
+  { caption: 'Misc. items', test: () => true },
+];
+const needGroup = (m) => NEED_GROUPS.find((g) => g.test(m));
+
+/**
+ * The shortlist: everything crafting every vendor recipe takes, in
+ * the full -- a crafted recipe's materials still count, as covered.
+ * A tally for all three, then a fold per vendor, its own tally on the
+ * fold, the materials inside grouped as NEED_GROUPS says.  A row is
+ * edged green once all of it is covered: used, or held at that vendor
+ * (the Fence on the Satchel).
+ */
+function needsPanel(needs, vendors) {
+  const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
+  const all = { covered: sum(needs, 'covered'), total: sum(needs, 'total') };
+
+  const folds = VENDOR_ORDER.map((id) => {
+    const rows = needs.filter((m) => m.station_id === id);
+    const v = vendors.find((x) => x.station_id === id);
+    if (!rows.length || !v) return '';
+    const covered = sum(rows, 'covered');
+    const total = sum(rows, 'total');
+
+    const groups = NEED_GROUPS.map((g) => {
+      const mine = rows.filter((m) => needGroup(m) === g);
+      if (!mine.length) return '';
+      return `
+        <div class="stat-group">
+          <p class="list-label ruled">${esc(g.caption)}${g.mark
+            ? `<span class="stars stars-${g.mark}" aria-hidden="true"></span>` : ''}</p>
+          <div class="stat-grid">${mine.map((m) => {
+            const name = g.mark ? m.name.replace(`${m.quality} `, '') : m.name;
+            return `<div class="demand need-row${m.covered === m.total ? ' complete' : ''}"
+              ><span class="station">${esc(name)}</span
+              ><span class="qty"><span class="sr-only">${m.covered} of ${m.total} covered</span
+              ><span aria-hidden="true"><span class="${m.covered ? 'have' : ''}">${m.covered}</span>/${m.total}</span></span></div>`;
+          }).join('')}</div>
+        </div>`;
+    }).join('');
+
+    return `
+      <details class="need-fold" data-needs="${esc(id)}"${openNeeds.has(id) ? ' open' : ''}>
+        <summary id="st-needs-${esc(id)}" class="demand stat-vendor ${stationColour(v.color)}"
+          ><span class="station">${icon(stationIcon(id))}${esc(v.station)}:</span
+          ><span class="qty"><span class="${covered ? 'have' : ''}">${covered}</span>/${total}</span
+          ><span class="need-count">${plural(rows.length, 'material')}</span></summary>
+        ${groups}
+      </details>`;
+  }).join('');
+
+  return `
+    <section class="panel panel-wide">
+      <div class="panel-head">
+        <h3>Materials needed</h3>
+        ${helpTip({ id: 'st-needs-help', label: 'About Materials needed', text:
+          'Everything it takes to craft every Pearson, Trapper and Fence recipe. '
+          + 'A count is how much is covered: used in what you have crafted, or held '
+          + 'where that vendor draws from (the Fence on the Satchel). A green edge: '
+          + 'all of it covered. Open a vendor for its list.' })}
+      </div>
+      <div class="stat-grid">${progressRow('All vendors', all.covered, all.total,
+        { aria: `${all.covered} of ${all.total} materials covered` })}</div>
+      ${folds}
+    </section>`;
 }
