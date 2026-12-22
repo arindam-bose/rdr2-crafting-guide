@@ -863,7 +863,7 @@ not `Boots`) so the Recipes filter reads as one kind of thing; this page
 pluralises them back on the way out, since a tally is a count of several.
 
 **Materials needed** is the shortlist: every material it takes to craft every
-Pearson, Trapper and Fence recipe -- 109 materials, 369 pieces -- the kind of
+Pearson, Trapper and Fence recipe -- 109 materials, 370 pieces -- the kind of
 list players keep by hand, derived from the recipes so it never drifts from
 them. It counts the full total whatever is crafted: a crafted recipe's
 materials count as covered, and the rest are covered by what is held where that
