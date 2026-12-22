@@ -16,7 +16,7 @@
 // "Current version:" line names it too: change both together.
 // ============================================================
 
-self.APP_VERSION = { number: '4.0.4', date: '2026-12-21' };
+self.APP_VERSION = { number: '4.0.5', date: '2026-12-22' };
 
 // The release, beside the name, so anyone can say which one they
 // have.  No document in the service worker; the app loads this at the
