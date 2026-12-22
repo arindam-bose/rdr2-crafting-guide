@@ -105,6 +105,24 @@ def plural(n, word):
     return f'{n} {word}{"" if n == 1 else "s"}'
 
 
+# A material's name with a count before it, as a recipe's intro says
+# it: "2 Perfect Beaver Pelts".  Only the countable things take a
+# plural, found by the name's last word; an herb or a meat is left as
+# it is -- "2 Yarrow", "2 Ginseng" -- as the game's satchel names them.
+COUNT_PLURALS = {
+    'Pelt': 'Pelts', 'Hide': 'Hides', 'Skin': 'Skins', 'Feather': 'Feathers',
+    'Beet': 'Beets', 'Root': 'Roots', 'Mushroom': 'Mushrooms', 'Carrot': 'Carrots',
+    'Currant': 'Currants', 'Poppy': 'Poppies', 'Snowdrop': 'Snowdrops',
+}
+
+
+def counted(n, name):
+    head, _, last = name.rpartition(' ')
+    if n == 1 or last not in COUNT_PLURALS:
+        return f'{n} {name}'
+    return f'{n} {head + " " if head else ""}{COUNT_PLURALS[last]}'
+
+
 def listing(items):
     """'a', 'a and b', 'a, b and c'."""
     items = list(items)
@@ -568,7 +586,7 @@ def recipe_page(r, data, parts):
 
     def slot_text(options):
         if len(options) == 1:
-            return f'{options[0]["qty"]} {options[0]["name"]}'
+            return counted(options[0]['qty'], options[0]['name'])
         return f'{options[0]["qty"]} of any of ' + ' / '.join(o['name'] for o in options)
 
     def slot_line(options):
